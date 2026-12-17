@@ -35,6 +35,7 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4p
 select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
 button{cursor:pointer;font-weight:600;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
 button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
@@ -154,6 +155,14 @@ th{font-weight:600;color:var(--mute);cursor:pointer;user-select:none;position:st
     <div><span>Valor esperado</span><b class="big" id="sev">–</b></div>
    </div>
    <p class="note">Valor esperado = chance × retorno − valor apostado. Negativo significa que, na média, a aposta perde dinheiro.</p>
+   <h3 style="margin-top:18px">Levar para a casa de aposta</h3>
+   <div class="row">
+    <label>Casa<select id="casa"></select></label>
+    <button id="copiar">Copiar bilhete</button>
+    <a id="abrir" class="btn" href="#" target="_blank" rel="noopener noreferrer">Abrir na casa ↗</a>
+   </div>
+   <textarea id="copiaTxt" readonly rows="6" style="display:none;width:100%;font:14px/1.4 Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px" aria-label="Texto do bilhete"></textarea>
+   <p class="note" id="copiaMsg">Copie o bilhete, abra a casa, entre na sua conta e adicione as seleções da lista. Nenhuma casa permite abrir o bilhete já montado a partir de outro site.</p>
    <button class="ghost" id="limpar">Limpar bilhete</button>
   </div>
  </div>
@@ -460,13 +469,19 @@ function renderMult(ok){
  $('mult').innerHTML=`<div class="card"><h3>${sel.length} seleções · odd total ${f2(o)}${ok?'':' (não deu para chegar na odd desejada com esses filtros)'}</h3>
  ${sel.map(c=>`<div class="pick"><div><b>${esc(c.x.t)}</b><div class="meta">${esc(tname(c.m.h))} x ${esc(tname(c.m.a))} · ${esc(LN[c.m.l])} · ${esc(fmtD(c.m.d))} · chance ${pct(c.x.p)}</div></div><div class="odd">${f2(c.odd)}<div class="meta">${c.est?'odd estimada':'DraftKings'}</div></div></div>`).join('')}
  <p class="note">Chance estimada de todas acertarem: <b>${pct(p)}</b>. Valor esperado: ${brl(p*o*s-s)} para cada ${brl(s)} apostados. Odds “estimadas” supõem uma margem de 6% sobre a odd justa; confira a odd real na sua casa antes de apostar.</p>
- <button id="tobil">Enviar ao bilhete</button></div>`;
+ <div class="row"><button id="tobil">Enviar ao bilhete</button><button class="ghost" id="mcopy">Copiar múltipla</button></div></div>`;
+ $('mcopy').onclick=()=>{copyText(slipText(sel.map(c=>({g:tname(c.m.h)+' x '+tname(c.m.a),d:c.m.d,t:c.x.t,odd:c.odd})),s)).then(ok=>{$('mcopy').textContent=ok?'✓ Copiada':'Envie ao bilhete para copiar'})};
  $('tobil').onclick=()=>{sel.forEach(c=>addSlip(c.m.id,c.x.t,c.odd));location.hash='bilhete'}}
 
 // ---------- bilhete ----------
+const CASAS=[['Betnacional','https://betnacional.bet.br/'],['Betano','https://www.betano.bet.br/'],['bet365','https://www.bet365.bet.br/'],['Superbet','https://superbet.bet.br/'],['Sportingbet','https://www.sportingbet.bet.br/'],['EstrelaBet','https://www.estrelabet.bet.br/'],['KTO','https://kto.bet.br/']];
+function slipText(items,stake){const o=items.reduce((a,x)=>a*x.odd,1);
+ return items.map((x,i)=>`${i+1}. ${x.g}${x.d?' ('+fmtD(x.d)+')':''}\n   ${x.t} · odd ${f2(x.odd)}`).join('\n')+`\nOdd total: ${f2(o)}`+(stake?` · Valor: ${brl(stake)} · Retorno: ${brl(o*stake)}`:'')}
+async function copyText(txt){const ta=$('copiaTxt');try{await navigator.clipboard.writeText(txt);$('copiaMsg').textContent='Bilhete copiado. Agora abra a casa, entre na sua conta e adicione as seleções.';ta.style.display='none';return true}catch(e){ta.value=txt;ta.style.display='block';ta.focus();ta.select();$('copiaMsg').textContent='Não consegui copiar automaticamente. O texto está selecionado acima: use Ctrl+C (ou segure e copie no celular).';return false}}
+function setCasa(){const c=CASAS.find(x=>x[0]==$('casa').value)||CASAS[0];$('abrir').href=c[1];$('abrir').textContent='Abrir '+c[0]+' ↗'}
 let SLIP=ls.get('slip')||[];
 function addSlip(mid,t,odd){const m=DB.matches.get(mid);if(!m)return;const r=markets(m.l,m.h,m.a,m.o);const x=r?.M.find(y=>y.t==t);if(!x)return;
- SLIP=SLIP.filter(s=>s.mid!=mid);SLIP.push({mid,t,p:x.p,odd:+(odd||x.bk||1/(x.p*1.06)).toFixed(2),g:tname(m.h)+' x '+tname(m.a)});ls.set('slip',SLIP);renderSlip()}
+ SLIP=SLIP.filter(s=>s.mid!=mid);SLIP.push({mid,t,p:x.p,odd:+(odd||x.bk||1/(x.p*1.06)).toFixed(2),g:tname(m.h)+' x '+tname(m.a),d:m.d});ls.set('slip',SLIP);renderSlip()}
 function renderSlip(){
  $('nslip').textContent=SLIP.length?`(${SLIP.length})`:'';
  $('slip').innerHTML=SLIP.length?SLIP.map((s,i)=>`<div class="slipi"><div><b>${esc(s.t)}</b><div class="meta">${esc(s.g)} · chance ${pct(s.p)}</div></div><input type="number" step="0.01" min="1.01" value="${s.odd}" data-i="${i}" aria-label="Odd"><button class="ghost sm" data-del="${i}" aria-label="Remover">×</button></div>`).join(''):'<p class="meta">Vazio. Use “+ bilhete” nas sugestões ou na análise da partida.</p>';
@@ -484,7 +499,7 @@ function renderAll(){const keep=$('pjogo').value;fillPartidaSel();if(keep)$('pjo
 addEventListener('hashchange',show);
 fillLeagueSel('hlg',true);['plg','tlg','jlg'].forEach(i=>fillLeagueSel(i));
 const PREF=ls.get('prefs')||{};for(const [k,v] of Object.entries(PREF))if($(k))$(k).value=v;
-const save=()=>ls.set('prefs',Object.fromEntries(['win','hlg','minp','mode','mino','plg','tlg','jlg','alvo','stake','mwin','mminp','sstake'].map(k=>[k,$(k).value])));
+const save=()=>ls.set('prefs',Object.fromEntries(['casa','win','hlg','minp','mode','mino','plg','tlg','jlg','alvo','stake','mwin','mminp','sstake'].map(k=>[k,$(k).value])));
 ['win','hlg','minp','mode','mino'].forEach(i=>$(i).onchange=()=>{save();renderHoje()});
 $('plg').onchange=()=>{curMatch=null;save();fillPartidaSel();renderPartida()};
 $('pjogo').onchange=()=>{curMatch=$('pjogo').value||null;renderPartida()};
@@ -497,6 +512,9 @@ $('gerar').onclick=gerar;
 $('sstake').oninput=()=>{save();calcSlip()};
 $('slip').oninput=e=>{const i=e.target.dataset.i;if(i!=null){SLIP[i].odd=+e.target.value||1;ls.set('slip',SLIP);calcSlip()}};
 $('slip').onclick=e=>{const i=e.target.dataset.del;if(i!=null){SLIP.splice(i,1);ls.set('slip',SLIP);renderSlip()}};
+$('casa').innerHTML=CASAS.map(c=>`<option>${esc(c[0])}</option>`).join('');if(PREF.casa)$('casa').value=PREF.casa;setCasa();
+$('casa').onchange=()=>{setCasa();save()};
+$('copiar').onclick=()=>{if(!SLIP.length){$('copiaMsg').textContent='O bilhete está vazio.';return}copyText(slipText(SLIP,+$('sstake').value||0))};
 $('limpar').onclick=()=>{SLIP=[];ls.set('slip',SLIP);renderSlip()};
 $('refresh').onclick=()=>loadAll(true);
 document.body.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const [mid,...t]=a.dataset.add.split('|');addSlip(mid,t.join('|'));a.textContent='✓ no bilhete';return}
