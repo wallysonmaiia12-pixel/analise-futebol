@@ -38,7 +38,8 @@ nav.tabs a.on{color:var(--ink);background:var(--card2)}
 .sync b{width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .sync.ok b{background:var(--acc)}
 #prog{height:2px;background:transparent}#prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
-@media(max-width:760px){.bar1{height:auto;flex-wrap:wrap;padding:10px 0 6px;gap:8px}.sync{margin-left:auto}nav.tabs{order:3;flex-basis:100%}}
+@media(max-width:1180px){nav.tabs a{padding:8px 9px;font-size:13px}#brandName{display:none}}
+@media(max-width:760px){#brandName{display:inline}.bar1{height:auto;flex-wrap:wrap;padding:10px 0 6px;gap:8px}.sync{margin-left:auto}nav.tabs{order:3;flex-basis:100%}}
 main{padding:22px 0 90px}
 section.view{display:none}section.view.on{display:block}
 /* comuns */
@@ -87,7 +88,7 @@ details.adv summary{cursor:pointer;font-size:13px;color:var(--mute);font-weight:
 details.adv summary::-webkit-details-marker{display:none}
 details.adv[open] summary{color:var(--ink)}
 details.adv .row{margin-top:10px}
-.day{margin:22px 0 8px;font:700 13px Inter;color:var(--mute);text-transform:capitalize}
+.day{margin:22px 0 8px;font:700 13px Inter;color:var(--mute)}
 .lgh{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px}
 .lgh small{color:var(--mute);font-weight:500;margin-left:auto}
 .match{display:grid;grid-template-columns:52px minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.35fr) 34px;gap:14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -304,7 +305,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 <script>
 {
 const API='https://site.api.espn.com/apis/site/v2/sports/soccer/';
-const LG=[{id:'eng.1',n:'Premier League',s:'Premier',rel:3},{id:'esp.1',n:'La Liga',s:'La Liga',rel:3},{id:'ita.1',n:'Serie A',s:'Serie A',rel:3},{id:'ger.1',n:'Bundesliga',s:'Bundesliga',rel:2},{id:'fra.1',n:'Ligue 1',s:'Ligue 1',rel:2},{id:'bra.1',n:'Brasileirão',s:'Brasileirão',br:1,rel:4}];
+const LG=[{id:'eng.1',n:'Premier League',s:'Premier',c:'ING',rel:3},{id:'esp.1',n:'La Liga',s:'La Liga',c:'ESP',rel:3},{id:'ita.1',n:'Serie A',s:'Serie A',c:'ITA',rel:3},{id:'ger.1',n:'Bundesliga',s:'Bundesliga',c:'ALE',rel:2},{id:'fra.1',n:'Ligue 1',s:'Ligue 1',c:'FRA',rel:2},{id:'bra.1',n:'Brasileirão',s:'Brasileirão',c:'BRA',br:1,rel:4}];
 const LN=Object.fromEntries(LG.map(l=>[l.id,l.n]));
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -496,12 +497,13 @@ const inSlip=(mid,t)=>SLIP.some(s=>s.mid==mid&&s.t==t);
 const addBtn=(m,x)=>`<button class="add ${inSlip(m.id,x.t)?'in':''}" data-add="${esc(m.id)}|${esc(x.t)}" aria-label="Adicionar ao bilhete" title="Adicionar ao bilhete">${inSlip(m.id,x.t)?'✓':'+'}</button>`;
 
 // ---------- jogos e dicas ----------
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const DIAS=[['0','Hoje'],['1','Hoje e amanhã'],['2','3 dias'],['6','7 dias'],['13','14 dias']];
 const ST={dias:'2',liga:'',ligaT:'eng.1',ligaJ:'eng.1',ptab:'resumo'};
 function chips(el,items,val,key){$(el).innerHTML=items.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${v==val}">${esc(l)}</button>`).join('')}
 function renderHoje(){
  chips('cDias',DIAS,ST.dias,'dias');chips('cLigas',[['','Todas as ligas'],...LG.map(l=>[l.id,l.n])],ST.liga,'liga');
- $('hojeData').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ $('hojeData').textContent=cap(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
  const days=+ST.dias,minp=+$('minp').value,mode=$('mode').value,mino=+$('mino').value;
  const ms=upcoming().filter(m=>inWindow(m,days)&&(!ST.liga||m.l==ST.liga));
  $('kJogos').textContent=ms.length;
@@ -510,19 +512,24 @@ function renderHoje(){
  let nd=0;const rows=ms.map(m=>{const r=markets(m.l,m.h,m.a,m.o);const ps=bestPicks(m,minp,mode,mino,3);nd+=ps.length;return {m,r,ps}});
  $('kDicas').textContent=nd;
  // destaques
- const fc=rows.filter(x=>x.ps[0]).map(x=>({...x,pk:bestPicks(x.m,Math.max(.62,minp-.05),mode,Math.max(1.4,mino),1)[0]||x.ps[0]})).filter(x=>x.pk).sort((a,b)=>pickScore(b.pk)-pickScore(a.pk)).slice(0,3);
- $('feat').innerHTML=fc.map(({m,pk})=>{const [c,cl]=conf(pk.p);const odd=pk.bk||1/pk.p;return `<div class="card fc" data-open="${esc(m.id)}">
-  <div class="row" style="justify-content:space-between"><span class="meta">${esc(LN[m.l])} · ${esc(fmtD(m.d))}</span><span class="tag ${c}">Confiança ${cl}</span></div>
+ const all=rows.flatMap(x=>(markets(x.m.l,x.m.h,x.m.a,x.m.o)?.M||[]).filter(k=>!/^(O0\.5|U0\.5)$/.test(k.k)).map(pk=>({m:x.m,pk})));
+ const used=new Set(),pickF=(f,sc,lab)=>{const c=all.filter(x=>!used.has(x.m.id)&&f(x.pk)).sort((a,b)=>sc(b.pk)-sc(a.pk))[0];if(c){used.add(c.m.id);c.lab=lab}return c};
+ const fc=[pickF(k=>(k.bk||1/k.p)>=1.3,k=>k.p,'Mais provável'),
+  pickF(k=>k.bk&&k.p>=.5,k=>k.p*k.bk,'Melhor valor')||pickF(k=>k.p>=.6&&1/k.p>=1.5,k=>k.p,'Boa chance'),
+  pickF(k=>k.p>=.45&&(k.bk||1/k.p)>=1.9,k=>k.p,'Odd maior')].filter(Boolean);
+ $('feat').innerHTML=fc.map(({m,pk,lab})=>{const [c,cl]=conf(pk.p);const odd=pk.bk||1/pk.p;return `<div class="card fc" data-open="${esc(m.id)}">
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="tag v">${esc(lab)}</span><span class="tag ${c}">Confiança ${cl}</span></div>
+  <div class="meta">${esc(LN[m.l])} · ${esc(fmtD(m.d))}</div>
   <div class="row" style="gap:6px;font-weight:600">${logo(DB.teams[m.h])}${esc(tname(m.h))}<span class="muted">x</span>${logo(DB.teams[m.a])}${esc(tname(m.a))}</div>
   <div class="pk">${esc(pk.t)}</div>
   <div class="bottom"><div class="ring" style="--p:${Math.round(pk.p*100)}"><span>${pct(pk.p)}</span></div><div style="text-align:right"><div class="meta">${pk.bk?'odd DraftKings':'odd justa'}</div><div class="num odd">${f2(odd)}</div></div>${addBtn(m,pk)}</div></div>`}).join('');
  // lista
  const byDay=new Map();for(const x of rows){const k=new Date(x.m.d).toDateString();if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(x)}
  let h='';
- for(const [k,arr] of byDay){h+=`<div class="day">${esc(new Date(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</div>`;
+ for(const [k,arr] of byDay){h+=`<div class="day">${esc(cap(new Date(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})))}</div>`;
   const byL=new Map();for(const x of arr){if(!byL.has(x.m.l))byL.set(x.m.l,[]);byL.get(x.m.l).push(x)}
   for(const [lid,ls_] of byL){h+=`<div class="card" style="margin-bottom:10px"><div class="lgh">${esc(LN[lid])}<small>${ls_.length} ${ls_.length>1?'jogos':'jogo'}</small></div>`+ls_.map(({m,r,ps})=>{const pk=ps[0];
-   return `<div class="match" data-open="${esc(m.id)}"><div class="tm">${esc(hhmm(m.d))}<small>${esc(m.det&&!/\d{1,2}:\d{2}/.test(m.det)?m.det:'')}</small></div>
+   return `<div class="match" data-open="${esc(m.id)}"><div class="tm">${esc(hhmm(m.d))}<small>${m.st=='in'?'<span style="color:var(--bad)">● '+esc(m.det||'ao vivo')+'</span>':''}</small></div>
     <div class="teams"><div class="team">${logo(DB.teams[m.h])}${esc(tname(m.h))}</div><div class="team">${logo(DB.teams[m.a])}${esc(tname(m.a))}</div></div>
     ${r?p3(r.H,r.D,r.A):'<div></div>'}
     ${pk?`<div class="pkc"><div class="t">${esc(pk.t)}<small>${pct(pk.p)} de chance${pk.bk&&pk.p*pk.bk>1?' · <span style="color:var(--acc)">valor</span>':''}${ps.length>1?' · +'+(ps.length-1)+' dica'+(ps.length>2?'s':''):''}</small></div><div class="o">${f2(pk.bk||1/pk.p)}</div></div>`:'<div class="pkc"><div class="t muted">Sem dica acima do filtro</div></div>'}
@@ -560,8 +567,8 @@ function renderPartida(){
    <div>${logo(DB.teams[aid],'logo')}<div class="nm">${esc(an)}</div><div class="meta">${ta.Pts} pts · ${form(lastN(aid,5),aid)}</div></div></div>
   ${p3(r.H,r.D,r.A,true)}
   <div class="stat4">
-   <div><span>Odds DraftKings (1 · X · 2)</span><b class="num">${m?.o?.h?`${f2(m.o.h)} · ${f2(m.o.d)} · ${f2(m.o.a)}`:'–'}</b></div>
-   <div><span>Odds justas (1 · X · 2)</span><b class="num">${f2(1/r.H)} · ${f2(1/r.D)} · ${f2(1/r.A)}</b></div>
+   <div><span>Odds DraftKings (1 · X · 2)</span><b class="num" style="font-size:19px">${m?.o?.h?`${f2(m.o.h)} · ${f2(m.o.d)} · ${f2(m.o.a)}`:'–'}</b></div>
+   <div><span>Odds justas (1 · X · 2)</span><b class="num" style="font-size:19px">${f2(1/r.H)} · ${f2(1/r.D)} · ${f2(1/r.A)}</b></div>
    <div><span>Escanteios esperados</span><b class="num">${f1(r.E.ch+r.E.ca)}</b></div>
    <div><span>Cartões esperados</span><b class="num">${f1(r.E.yh+r.E.ya)}</b></div>
    ${r.margin!=null?`<div><span>Margem da casa</span><b class="num">${pct(r.margin)}</b></div>`:''}
@@ -666,15 +673,13 @@ function calcSlip(){const s=+$('sstake').value||0;const o=SLIP.reduce((a,x)=>a*x
 let BT=null,btRunning=false;
 async function backtest(){
  if(BT||btRunning)return;btRunning=true;
- const B=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1.01]];const cal=B.map(()=>({n:0,p:0,w:0}));const per={};const pk={n:0,w:0,p:0,bn:0,bw:0,bret:0};
+ const B=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1.01]];const cal=B.map(()=>({n:0,p:0,w:0}));const per={};const pk={n:0,w:0,p:0,hn:0,hw:0};
  const jobs=[];for(const l of LG){const all=seasonMatches(l.id).filter(m=>m.done);all.slice(40).forEach(m=>jobs.push(m))}
  for(let i=0;i<jobs.length;i++){const m=jobs[i];const cut=m.d.slice(0,10);
   const r=markets(m.l,m.h,m.a,m.o,cut);if(!r)continue;
-  for(const x of r.M){if(x.p<.5)continue;const s=settle(x.k,m);if(s==null)continue;const b=B.findIndex(([a,z])=>x.p>=a&&x.p<z);if(b<0)continue;cal[b].n++;cal[b].p+=x.p;cal[b].w+=s?1:0}
+  for(const x of r.M){if(x.p<.5)continue;const s=settle(x.k,m);if(s==null)continue;const b=B.findIndex(([a,z])=>x.p>=a&&x.p<z);if(b<0)continue;cal[b].n++;cal[b].p+=x.p;cal[b].w+=s?1:0;if(x.p>=.8&&1/x.p>=1.1){pk.hn++;pk.hw+=s?1:0}}
   const c=r.M.filter(x=>x.p>=.7&&(x.bk||1/x.p)>=1.3&&!/^(O0\.5|U0\.5)$/.test(x.k)).sort((a,b)=>b.p-a.p)[0];
   if(c){const s=settle(c.k,m);if(s!=null){pk.n++;pk.p+=c.p;pk.w+=s?1:0;per[m.l]??={n:0,w:0};per[m.l].n++;per[m.l].w+=s?1:0}}
-  const v=r.M.filter(x=>x.bk&&x.p*x.bk>1.03).sort((a,b)=>b.p*b.bk-a.p*a.bk)[0];
-  if(v){const s=settle(v.k,m);if(s!=null){pk.bn++;pk.bw+=s?1:0;pk.bret+=s?v.bk-1:-1}}
   if(i%40==0){$('desemp').innerHTML=`<div class="card pad"><b>Calculando…</b> ${Math.round(i/jobs.length*100)}% dos ${jobs.length} jogos</div>`;await new Promise(r=>setTimeout(r,0))}}
  BT={cal,B,per,pk,n:jobs.length};btRunning=false;renderDesemp()}
 function renderDesemp(){
@@ -684,14 +689,14 @@ function renderDesemp(){
  $('desemp').innerHTML=`<div class="stat4" style="margin:18px 0">
   <div><span>Jogos analisados</span><b class="num">${n.toLocaleString('pt-BR')}</b></div>
   <div><span>Dica principal acertou</span><b class="num">${pct(pk.n?pk.w/pk.n:null)}</b><span>${pk.w} de ${pk.n} · previsto ${pct(pk.n?pk.p/pk.n:null)}</span></div>
-  <div><span>Apostas de valor (odd real)</span><b class="num" style="color:${pk.bret>=0?'var(--acc)':'var(--bad)'}">${pk.bn?(pk.bret>=0?'+':'')+(pk.bret/pk.bn*100).toFixed(1).replace('.',',')+'%':'–'}</b><span>retorno em ${pk.bn} apostas de 1 unidade</span></div></div>
+  <div><span>Dicas com 80% ou mais</span><b class="num">${pct(pk.hn?pk.hw/pk.hn:null)}</b><span>${pk.hw.toLocaleString('pt-BR')} de ${pk.hn.toLocaleString('pt-BR')} acertaram</span></div></div>
  <div class="g2">
   <div class="card pad"><h3 style="margin-bottom:6px">Calibração: previsto x real</h3><p class="meta" style="margin-top:0">Se o modelo diz 70%, deveria acertar perto de 70%. Barras parecidas = modelo honesto.</p>
    <div class="legend" style="margin-bottom:12px"><span><i style="background:var(--draw)"></i>chance prevista</span><span><i style="background:var(--acc)"></i>acerto real</span></div>
    <div class="cal">${cal.map((c,i)=>c.n?`<div class="calr"><span class="meta">${Math.round(B[i][0]*100)}–${Math.min(100,Math.round(B[i][1]*100))}%</span><div class="bars"><div class="pr" style="width:${c.p/c.n*100}%"></div><div class="re" style="width:${c.w/c.n*100}%"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums"><b>${pct(c.w/c.n)}</b> <span class="meta">de ${c.n.toLocaleString('pt-BR')}</span></span></div>`:'').join('')}</div></div>
-  <div class="card"><div class="ch"><h3>Dica principal por liga</h3><span class="meta">chance ≥ 70%, odd ≥ 1,30</span></div>${LG.map(l=>{const x=per[l.id];return x?`<div class="rk"><span></span><div><b>${esc(l.n)}</b><small>${x.w} de ${x.n}</small></div><span class="v">${pct(x.w/x.n)}</span></div>`:''}).join('')}</div>
+  <div class="card"><div class="ch"><h3>Dica principal por liga</h3><span class="meta">chance ≥ 70%, odd ≥ 1,30</span></div>${LG.map(l=>{const x=per[l.id];return x?`<div class="rk"><span class="n">${esc(l.c||'')}</span><div><b>${esc(l.n)}</b><small>${x.w} de ${x.n}</small></div><span class="v">${pct(x.w/x.n)}</span></div>`:''}).join('')}</div>
  </div>
- <p class="meta" style="margin-top:14px">Acertar bastante não significa lucrar: dicas de alta chance pagam odds baixas. O que mede lucro é o retorno das apostas de valor com odds reais, e mesmo ele varia muito de uma temporada para outra. Resultados passados não garantem resultados futuros.</p>`}
+ <p class="meta" style="margin-top:14px">Acertar bastante não significa lucrar: dicas de alta chance pagam odds baixas. Só há lucro quando a chance real é maior do que a odd oferecida sugere, e isso varia muito de uma temporada para outra. Resultados passados não garantem resultados futuros.</p>`}
 
 // ---------- navegação ----------
 const ROUTES=['hoje','partida','ligas','jogadores','multipla','bilhete','desempenho'];
