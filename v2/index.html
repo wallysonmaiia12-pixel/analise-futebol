@@ -605,10 +605,10 @@ function renderLigas(){
  const rows=Object.values(T).map(t=>{const P=t.P||1,C=t.H.C+t.A.C,Cn=t.H.Cn+t.A.Cn,Y=t.H.Y+t.A.Y,Yn=t.H.Yn+t.A.Yn;
   return {id:t.id,n:tname(t.id),P:t.P,Pts:t.Pts,W:t.W,D:t.D,L:t.L,wp:t.W/P,GF:t.GF,GA:t.GA,SG:t.SG,gpj:(t.GF+t.GA)/P,o25:(t.H.o25+t.A.o25)/P,bt:(t.H.btts+t.A.btts)/P,cf:Cn?C/Cn:null,y:Yn?Y/Yn:null,t}});
  const std=[...rows].sort((a,b)=>b.Pts-a.Pts||b.SG-a.SG||b.GF-a.GF);std.forEach((r,i)=>r.pos=i+1);const N=std.length;
- rows.sort((a,b)=>{const x=a[tsort.k],y=b[tsort.k];return (typeof x=='string'?x.localeCompare(y):((x??-1)-(y??-1)))*tsort.d});
+ rows.sort((a,b)=>{const x=a[tsort.k],y=b[tsort.k];return (typeof x=='string'?x.localeCompare(y):((x??-1)-(y??-1)))*tsort.d||a.pos-b.pos});
  const cols=[['pos','#'],['n','Time'],['P','J'],['Pts','Pts'],['W','V'],['D','E'],['L','D'],['wp','% vit.'],['GF','GP'],['GA','GC'],['SG','SG'],['gpj','Gols/j'],['o25','+2,5'],['bt','Ambas'],['cf','Esc./j'],['y','Cart./j'],['f','Últimos 5']];
  const fmt=(k,v)=>/wp|o25|bt/.test(k)?pct(v):/gpj|cf|^y$/.test(k)?f1(v):(k=='SG'&&v>0?'+'+v:v);
- $('ttab').innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th data-sort="${k}" class="${k=='n'||k=='pos'?'l':''}">${esc(l)}${tsort.k==k?(tsort.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="l"><span class="pos ${r.pos<=4?'t':r.pos>N-lg.rel?'r':''}">${r.pos}</span></td><td class="l"><span class="tcell">${logo(DB.teams[r.id])}${esc(r.n)}</span></td>${cols.slice(2,-1).map(([k])=>`<td${k=='Pts'?' style="font-weight:800"':''}>${fmt(k,r[k])}</td>`).join('')}<td>${form(r.t.form.slice(-5).reverse(),r.id)}</td></tr>`).join('')}</tbody>`;
+ $('ttab').innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th data-sort="${k}" class="${k=='n'||k=='pos'?'l':''}">${esc(l)}${tsort.k==k?(tsort.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="l"><span class="pos ${r.pos<=4?'t':r.pos>N-lg.rel?'r':''}">${r.pos}</span></td><td class="l"><span class="tcell">${logo(DB.teams[r.id])}${esc(r.n)}</span></td>${cols.slice(2,-1).map(([k])=>`<td${k=='Pts'?' style="font-weight:800"':''}>${fmt(k,r[k])}</td>`).join('')}<td>${form(lastN(r.id,5),r.id)}</td></tr>`).join('')}</tbody>`;
 }
 
 // ---------- jogadores ----------
