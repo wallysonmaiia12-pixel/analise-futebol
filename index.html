@@ -218,7 +218,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
  <div class="wrap bar1">
   <a class="brand" href="#hoje"><i><svg viewBox="0 0 24 24"><path d="M4 17l5-6 4 3 7-9" stroke="#0b0e13" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span id="brandName">Análise de Futebol</span></a>
   <nav class="tabs" id="nav">
-   <a href="#hoje">Jogos e dicas</a><a href="#partida">Análise da partida</a><a href="#ligas">Classificação</a><a href="#multipla">Montar múltipla</a><a href="#bilhete">Bilhete <span id="nslip"></span></a><a href="#apostas">Minhas apostas</a><a href="#desempenho">Desempenho</a>
+   <a href="#hoje">Jogos e dicas</a><a href="#ligas">Classificação</a><a href="#multipla">Montar múltipla</a><a href="#bilhete">Bilhete <span id="nslip"></span></a><a href="#apostas">Minhas apostas</a><a href="#desempenho">Desempenho</a>
   </nav>
   <div class="sync" id="sync"><b></b><span id="status">Carregando…</span></div>
  </div>
@@ -248,12 +248,15 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 </section>
 
 <section class="view" id="v-partida">
+ <button class="btn sec" id="voltar" style="margin-bottom:14px">← Voltar aos jogos e dicas</button>
+ <details class="psel"><summary class="meta" style="cursor:pointer;margin-bottom:10px">Escolher outro jogo ou simular um confronto</summary>
  <div class="row" style="margin-bottom:14px">
   <label class="f">Liga<select id="plg"></select></label>
   <label class="f" style="flex:1;min-width:220px">Próximos jogos<select id="pjogo"></select></label>
   <label class="f">Simular: mandante<select id="ph"></select></label>
   <label class="f">visitante<select id="pa"></select></label>
  </div>
+ </details>
  <div id="partida"></div>
 </section>
 
@@ -600,6 +603,7 @@ const resRow=m=>`<div class="res"><span>${esc(tname(m.h))}</span><span class="s"
 function cmpRow(lab,hv,av,fmt=f1,lowBetter){const mx=Math.max(hv||0,av||0,0.0001);const hw=(lowBetter?hv<=av:hv>=av),aw=(lowBetter?av<=hv:av>=hv);
  return `<div class="cmp"><div class="hb ${hw?'w':'l'}"><i style="width:${(hv||0)/mx*100}%"></i>${fmt(hv)}</div><div class="c">${esc(lab)}</div><div class="ab ${aw?'w':'l'}"><i style="width:${(av||0)/mx*100}%"></i>${fmt(av)}</div></div>`}
 function renderPartida(){
+ if(!curMatch&&!$('ph').value)document.querySelector('.psel').open=true;
  const box=$('partida');let lid=$('plg').value,hid,aid,m=null;
  if(curMatch){m=DB.matches.get(curMatch);if(m){lid=m.l;hid=m.h;aid=m.a}}
  if(!m){hid=$('ph').value;aid=$('pa').value}
@@ -885,7 +889,7 @@ $('ahist').onclick=e=>{const btn=e.target.closest('[data-hdel]');if(!btn)return;
 // ---------- navegação ----------
 const ROUTES=['hoje','partida','ligas','multipla','bilhete','apostas','desempenho'];
 const route=()=>{const h=location.hash.slice(1);if(h=='jogadores'){ST.ltab='jogadores';return 'ligas'}return h=='tabela'?'ligas':ROUTES.includes(h)?h:'hoje'};
-function show(){const r=route();ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x==r));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+r));renderCur();renderSlip();if(r!=show.last)scrollTo(0,0);show.last=r}
+function show(){const r=route();ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x==r));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+(r=='partida'?'hoje':r)));renderCur();renderSlip();if(r=='hoje'&&show.last=='partida'&&show.y!=null)requestAnimationFrame(()=>scrollTo(0,show.y));else if(r!=show.last)scrollTo(0,0);show.last=r}
 function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida,ligas:renderLigas,bilhete:renderSlip,apostas:renderApostas,desempenho:renderDesemp})[r]?.()}catch(e){console.error(e)}}
 function renderAll(){const keep=$('pjogo').value;fillPartidaSel();if(keep)$('pjogo').value=keep;renderSlip();renderCur()}
 addEventListener('hashchange',show);
@@ -914,13 +918,14 @@ $('registrar').onclick=()=>{if(!SLIP.length){$('copiaMsg').textContent='O bilhet
 $('selLigaT').onchange=()=>{ST.ligaT=$('selLigaT').value;save();renderLigas()};
 $('selLigaH').onchange=()=>{ST.liga=$('selLigaH').value;save();renderHoje()};
 document.querySelectorAll('[data-ltab]').forEach(b=>b.onclick=()=>{ST.ltab=b.dataset.ltab;renderLigas()});
+$('voltar').onclick=()=>{location.hash='hoje'};
 $('refresh').onclick=()=>loadAll(true);
 document.body.addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){ST[c.dataset.k]=c.dataset.v;save();renderCur();return}
  const pt=e.target.closest('[data-ptab]');if(pt){ST.ptab=pt.dataset.ptab;renderPartida();return}
  const a=e.target.closest('[data-add]');if(a){e.stopPropagation();const [mid,...t]=a.dataset.add.split('|');const tt=t.join('|');
   if(inSlip(mid,tt)){SLIP=SLIP.filter(s=>!(s.mid==mid&&s.t==tt));ls.set('slip',SLIP);renderSlip();a.classList.remove('in');a.textContent='+'}else{addSlip(mid,tt);a.classList.add('in');a.textContent='✓'}return}
- const o=e.target.closest('[data-open]');if(o){curMatch=o.dataset.open;const m=DB.matches.get(curMatch);if(!m)return;$('plg').value=m.l;fillPartidaSel();$('pjogo').value=curMatch;ST.ptab='resumo';location.hash='partida';renderPartida()}});
+ const o=e.target.closest('[data-open]');if(o){if(route()=='hoje')show.y=scrollY;curMatch=o.dataset.open;const m=DB.matches.get(curMatch);if(!m)return;$('plg').value=m.l;fillPartidaSel();$('pjogo').value=curMatch;ST.ptab='resumo';location.hash='partida';renderPartida()}});
 updCalc();show();
 loadAll(false).catch(e=>{prog('Erro ao carregar: '+e.message)});
 }
