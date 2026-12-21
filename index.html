@@ -365,8 +365,9 @@ function parseEv(e,lid,season){
   hs:+H.score,as:+A.score,hc:sh.wonCorners,ac:sa.wonCorners,hy:0,ay:0,hr:0,ar:0,g:[],cd:[]};
  if(m.done&&(isNaN(m.hs)||isNaN(m.as)))m.done=false;
  for(const d of c.details||[]){const side=d.team?.id==H.team.id?'h':'a';const name=d.athletesInvolved?.[0]?.displayName;
-  if(d.yellowCard){m[side+'y']++;if(name)m.cd.push(['y',side,name])}
-  if(d.redCard){m[side+'r']++;if(name)m.cd.push(['r',side,name])}
+  const mn=parseInt(d.clock?.displayValue)||0;
+  if(d.yellowCard){m[side+'y']++;m.cd.push(['y',side,name||'',mn])}
+  if(d.redCard){m[side+'r']++;m.cd.push(['r',side,name||'',mn])}
   if(d.scoringPlay){m.g.push([side,parseInt(d.clock?.displayValue)||0])}}
  if(!(c.details||[]).length&&m.done){m.hy=m.ay=m.hr=m.ar=null}
  m.o=parseOdds(c);
@@ -375,7 +376,7 @@ async function getJSON(u){for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.o
 const ym=(y,m)=>y*100+m;
 function monthsBetween(a,b){const out=[];let y=Math.floor(a/100),m=a%100;while(ym(y,m)<=b){out.push(ym(y,m));m++;if(m>12){m=1;y++}}return out}
 async function loadMonth(lid,mon,season,force){
- const key='fx2:'+lid+':'+mon;const now=Date.now();const c=ls.get(key);
+ const key='fx3:'+lid+':'+mon;const now=Date.now();const c=ls.get(key);
  const nowYm=ym(new Date().getFullYear(),new Date().getMonth()+1);
  const final=mon<nowYm-1||(mon<nowYm&&new Date().getDate()>4);
  if(c&&(c.final||(!force&&now-c.t<20*60e3))){c.m.forEach(x=>{DB.matches.set(x.id,x)});Object.assign(DB.teams,c.tm||{});return}
@@ -432,6 +433,7 @@ function model(lid,cut){
  const L={n:done.length,hg:mean(m=>m.hs)||1.45,ag:mean(m=>m.as)||1.15,hc:mean(m=>m.hc)||5.3,ac:mean(m=>m.ac)||4.4,hy:mean(m=>m.hy==null?null:m.hy+m.hr)||2,ay:mean(m=>m.ay==null?null:m.ay+m.ar)||2.2,
   cVar:varr(m=>m.hc+m.ac),cMean:mean(m=>m.hc+m.ac),yVar:varr(m=>m.hy==null?null:m.hy+m.ay+m.hr+m.ar),yMean:mean(m=>m.hy==null?null:m.hy+m.ay+m.hr+m.ar)};
  let g1=0,gt=0;done.forEach(m=>m.g.forEach(([s,min])=>{gt++;if(min&&min<=45)g1++}));L.h1=gt>30?g1/gt:.44;
+ let y1=0,yt=0;done.forEach(m=>(m.cd||[]).forEach(c=>{if(c[3]){yt++;if(c[3]<=45)y1++}}));L.y1=yt>30?y1/yt:.4;
  const T={};
  const S0=()=>({P:0,W:0,D:0,L:0,GF:0,GA:0,C:0,CA:0,Cn:0,Y:0,YA:0,Yn:0,o25:0,btts:0,cs:0});
  for(const m of all){for(const id of [m.h,m.a])T[id]??={id,P:0,W:0,D:0,L:0,GF:0,GA:0,form:[],H:S0(),A:S0()}}
@@ -493,6 +495,7 @@ function markets(lid,hid,aid,odds,cut){
  let cH=0,cE=0;const dh=Array.from({length:25},(_,k)=>pois(k,E.ch)),da=Array.from({length:25},(_,k)=>pois(k,E.ca));dh.forEach((p,i)=>da.forEach((q,j)=>{if(i>j)cH+=p*q;if(i==j)cE+=p*q}));
  add('Escanteios','CH',hn+' mais escanteios',cH);add('Escanteios','CA',an+' mais escanteios',1-cH-cE);
  const ym2=E.yh+E.ya,yv=E.L.yVar*(ym2/(E.L.yMean||ym2));const yd=nb(ym2,yv);
+ {const s1=E.L.y1,m1=ym2*s1,v1=m1+Math.max(0,yv-ym2)*s1*s1;const d1=nb(m1,Math.max(v1,m1*1.01));for(const l of [0.5,1.5,2.5])add('1º tempo','HY'+l,`Mais de ${L$(l)} cartões no 1º tempo`,over(d1,l))}
  for(const l of [2.5,3.5,4.5,5.5]){const o=over(yd,l);add('Cartões','YO'+l,`Mais de ${L$(l)} cartões`,o);add('Cartões','YU'+l,`Menos de ${L$(l)} cartões`,1-o)}
  const mg=odds?.h&&odds?.d&&odds?.a?1/odds.h+1/odds.d+1/odds.a-1:null;
  return {E,M,sc:sc.slice(0,6),H,D,A,margin:mg}}
@@ -500,10 +503,11 @@ function settle(k,m){const hs=m.hs,as=m.as,tg=hs+as;
  switch(k){case'H':return hs>as;case'D':return hs==as;case'A':return as>hs;case'1X':return hs>=as;case'X2':return as>=hs;case'12':return hs!=as;
   case'DNBH':return hs==as?null:hs>as;case'DNBA':return hs==as?null:as>hs;case'BY':return hs>0&&as>0;case'BN':return !(hs>0&&as>0);
   case'HS':return hs>0;case'AS':return as>0;case'H15':return hs>1;case'A15':return as>1;case'CH':return m.hc==null||isNaN(m.hc)?null:m.hc>m.ac;case'CA':return m.hc==null||isNaN(m.hc)?null:m.ac>m.hc}
- const mt=k.match(/^(O|U|CO|CU|YO|YU|HT)(\d+(?:\.\d)?)$/);if(!mt)return null;const l=+mt[2];
+ const mt=k.match(/^(O|U|CO|CU|YO|YU|HT|HY)(\d+(?:\.\d)?)$/);if(!mt)return null;const l=+mt[2];
  if(mt[1]=='O')return tg>l;if(mt[1]=='U')return tg<l;
  if(mt[1][0]=='C'){if(m.hc==null||isNaN(m.hc))return null;const c=m.hc+m.ac;return mt[1]=='CO'?c>l:c<l}
  if(mt[1][0]=='Y'){if(m.hy==null)return null;const c=m.hy+m.ay+m.hr+m.ar;return mt[1]=='YO'?c>l:c<l}
+ if(mt[1]=='HY'){if(m.hy==null)return null;if(m.hy+m.ay+m.hr+m.ar==0)return false;if(!(m.cd||[]).some(c=>c[3]))return null;return m.cd.filter(c=>c[3]&&c[3]<=45).length>l}
  if(mt[1]=='HT'){if(tg==0)return false;if(!m.g.length)return null;const n=m.g.filter(x=>x[1]&&x[1]<=45).length;return l==0.5?n>0:n>1}
  return null}
 
@@ -828,7 +832,7 @@ function renderDesemp(){
  <p class="meta" style="margin-top:14px">Acertar bastante não significa lucrar: dicas de alta chance pagam odds baixas. Só há lucro quando a chance real é maior do que a odd oferecida sugere, e isso varia muito de uma temporada para outra. Resultados passados não garantem resultados futuros.</p>`}
 
 // ---------- minhas apostas ----------
-function lsSafe(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){const ks=Object.keys(localStorage).filter(x=>x.startsWith('fx2:')).sort((a,b)=>a.split(':')[2]-b.split(':')[2]);for(const x of ks.slice(0,12))localStorage.removeItem(x);try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e2){return false}}}
+function lsSafe(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){const ks=Object.keys(localStorage).filter(x=>x.startsWith('fx3:')).sort((a,b)=>a.split(':')[2]-b.split(':')[2]);for(const x of ks.slice(0,12))localStorage.removeItem(x);try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e2){return false}}}
 let HIST=ls.get('hist')||[],PEND=ls.get('pend')||null;
 function makePend(){if(!SLIP.length)return false;PEND={ts:Date.now(),casa:$('casa').value,stake:+$('sstake').value||0,sel:SLIP.map(s=>({...s}))};lsSafe('pend',PEND);return true}
 function selRes(s){const m=DB.matches.get(s.mid);if(!m||!m.done)return {st:'pend',m};let k=s.k;
@@ -874,6 +878,7 @@ function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida
 function renderAll(){const keep=$('pjogo').value;fillPartidaSel();if(keep)$('pjogo').value=keep;renderSlip();renderCur()}
 addEventListener('hashchange',show);
 fillLeagueSel('plg');
+try{Object.keys(localStorage).filter(k=>k.startsWith('fx2:')).forEach(k=>localStorage.removeItem(k))}catch(e){}
 const PREF=ls.get('prefs')||{};for(const k of ['minp','mino','mode','plg','alvo','stake','mwin','mminp','mfaixa','sstake'])if(PREF[k]!=null&&$(k))$(k).value=PREF[k];
 for(const k of ['dias','liga','ligaT','ligaJ'])if(PREF[k]!=null)ST[k]=PREF[k];
 const save=()=>ls.set('prefs',{...Object.fromEntries(['casa','minp','mino','mode','plg','alvo','stake','mwin','mminp','mfaixa','sstake'].map(k=>[k,$(k).value])),dias:ST.dias,liga:ST.liga,ligaT:ST.ligaT,ligaJ:ST.ligaJ});
