@@ -284,7 +284,6 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
   <div class="outs">
    <div><span>Retorno se acertar</span><b class="num" id="ret">R$ 100,00</b></div>
    <div><span>Lucro</span><b class="num" id="luc">R$ 90,00</b></div>
-   <div><span>Chance estimada de acertar tudo</span><b class="num" id="mchance">–</b></div>
   </div>
  </div>
  <div id="mult" style="margin-top:14px"></div>
@@ -299,7 +298,6 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
    <div class="outs">
     <div><span>Odd total</span><b class="num" id="sodd">–</b></div>
     <div><span>Retorno</span><b class="num" id="sret">–</b></div>
-    <div><span>Chance estimada</span><b class="num" id="sprob">–</b></div>
     <div><span>Valor esperado</span><b class="num" id="sev">–</b></div>
    </div>
    <p class="meta">Valor esperado = chance × retorno − valor apostado. Negativo quer dizer que, na média, essa aposta perde dinheiro.</p>
@@ -790,12 +788,11 @@ function gerar(){MULTUSED=true;
  lastMult=sel;renderMult(o>=target);if(LOADING&&$('mult'))$('mult').insertAdjacentHTML('afterbegin',`<div class="card pad" style="margin-bottom:10px;border-color:var(--gold)"><b>Ainda carregando as ligas…</b> <span class="meta">A múltipla será refeita sozinha quando todos os jogos chegarem.</span></div>`)}
 function renderMult(ok){
  const sel=lastMult,s=+$('stake').value||0;const o=sel.reduce((a,c)=>a*c.odd,1),p=sel.reduce((a,c)=>a*c.x.p,1);
- $('mchance').textContent=sel.length?pct(p):'–';
  if(!sel.length){$('mult').innerHTML='<div class="card empty">Não há jogos suficientes com essa chance mínima e essa faixa de odd no período. Aumente o período, troque a faixa de odd ou reduza a chance mínima.</div>';return}
  $('ret').textContent=brl(o*s);$('luc').textContent=brl(o*s-s);
  $('mult').innerHTML=`<div class="card"><div class="ch"><h3>${sel.length} seleções · odd total ${f2(o)}</h3>${ok?'':'<span class="tag md">não chegou na odd desejada</span>'}</div>
  ${sel.map(c=>`<div class="sel"><div><b>${esc(c.x.t)}</b>${COMP.has(c.m.l)?`<div style="margin:3px 0"><span class="tag md">⚠ ${COMPMSG}</span></div>`:''}<small>${esc(tname(c.m.h))} x ${esc(tname(c.m.a))} · ${esc(LN[c.m.l])} · ${esc(fmtD(c.m.d))} · chance ${pct(c.x.p)}</small></div><div class="o">${f2(c.odd)}<small class="meta" style="display:block;font:500 11px Inter">${c.est?'estimada':'DraftKings'}</small></div></div>`).join('')}
- <div class="pad"><p class="meta" style="margin-top:0">Chance de todas acertarem: <b style="color:var(--ink)">${pct(p)}</b> · valor esperado ${brl(p*o*s-s)} para ${brl(s)}. Odds “estimadas” supõem 6% de margem sobre a odd justa: confira a odd real na casa.</p>
+ <div class="pad"><p class="meta" style="margin-top:0">Odds “estimadas” supõem 6% de margem sobre a odd justa: confira a odd real na casa.</p>
  <div class="row"><button class="btn" id="tobil">Enviar ao bilhete</button><button class="btn sec" id="mcopy">Copiar múltipla</button></div></div></div>`;
  $('tobil').onclick=()=>{sel.forEach(c=>addSlip(c.m.id,c.x.t,c.odd));location.hash='bilhete'};
  $('mcopy').onclick=()=>{copyText(slipText(sel.map(c=>({g:tname(c.m.h)+' x '+tname(c.m.a),d:c.m.d,t:c.x.t,odd:c.odd})),s)).then(ok=>{$('mcopy').textContent=ok?'✓ Copiada':'Envie ao bilhete para copiar'})}}
@@ -814,7 +811,7 @@ function renderSlip(){
  $('slip').innerHTML=n?SLIP.map((s,i)=>`<div class="slipi"><div><b style="font-weight:600">${esc(s.t)}</b><small class="meta" style="display:block">${esc(s.g)} · chance ${pct(s.p)}</small>${COMP.has(DB.matches.get(s.mid)?.l)?'<span class="tag md" style="margin-top:3px">⚠ Liga complementar</span>':''}</div><input type="number" step="0.01" min="1.01" value="${s.odd}" data-i="${i}" aria-label="Odd"><button class="x" data-del="${i}" aria-label="Remover">×</button></div>`).join(''):'<p class="empty" style="margin:0">Vazio. Toque em “+” nas dicas ou na análise da partida.</p>';
  calcSlip()}
 function calcSlip(){const s=+$('sstake').value||0;const o=SLIP.reduce((a,x)=>a*x.odd,1),p=SLIP.reduce((a,x)=>a*x.p,1),n=SLIP.length;
- $('sodd').textContent=n?f2(o):'–';$('sret').textContent=n?brl(o*s):'–';$('sprob').textContent=n?pct(p):'–';
+ $('sodd').textContent=n?f2(o):'–';$('sret').textContent=n?brl(o*s):'–';
  const ev=p*o*s-s;$('sev').textContent=n?brl(ev):'–';$('sev').style.color=n?(ev>=0?'var(--acc)':'var(--bad)'):''}
 
 // ---------- desempenho ----------
@@ -860,7 +857,7 @@ function betRes(b){const rs=b.sel.map(selRes);const o=b.sel.reduce((a,x)=>a*x.od
 function renderApostas(){
  const n=SLIP.length;
  $('apend').innerHTML=PEND?`<div class="card pad pend"><h2 style="margin-bottom:4px">Você realizou esta aposta na ${esc(PEND.casa)}?</h2>
-  <p class="meta" style="margin-top:0">${PEND.sel.length} ${PEND.sel.length>1?'seleções':'seleção'} · odd total ${f2(PEND.sel.reduce((a,x)=>a*x.odd,1))} · chance estimada ${pct(PEND.sel.reduce((a,x)=>a*x.p,1))}</p>
+  <p class="meta" style="margin-top:0">${PEND.sel.length} ${PEND.sel.length>1?'seleções':'seleção'} · odd total ${f2(PEND.sel.reduce((a,x)=>a*x.odd,1))}</p>
   ${PEND.sel.map(x=>`<div class="bs" style="padding-left:0"><span class="ic">•</span><div><b style="font-weight:600">${esc(x.t)}</b><small class="meta" style="display:block">${esc(x.g)}</small></div><b class="num">${f2(x.odd)}</b></div>`).join('')}
   <div class="row" style="margin-top:12px;align-items:end"><label class="f">Valor apostado (R$)<input id="pstake" type="number" min="0" step="1" value="${PEND.stake}"></label>
   <button class="btn" id="psim">Sim, apostei</button><button class="btn sec" id="pnao">Não apostei</button></div></div>`:'';
