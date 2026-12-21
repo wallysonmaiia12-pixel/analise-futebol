@@ -784,7 +784,7 @@ function gerar(){MULTUSED=true;
  let minp=+$('mminp').value;if(fx.length==2)minp=Math.min(minp,Math.max(.3,1/fx[1]*0.92));const cands=[];
  for(const m of upcoming().filter(m=>inWindow(m,days))){const r=markets(m.l,m.h,m.a,m.o);if(!r)continue;
   const all=r.M.filter(x=>x.p>=minp&&x.p<.92&&!NOPICK(x)).map(x=>({m,x,odd:x.bk||+(1/(x.p*1.06)).toFixed(2),est:!x.bk}));
-  let opts;if(fx.length==2)opts=all.filter(o=>o.odd>=fx[0]-.005&&o.odd<=fx[1]+.005);else{opts=all.filter(o=>o.odd>=1.3);if(!opts.length&&!hasMid(r.M))opts=all.filter(o=>/^(H|A)$/.test(o.x.k)&&FAVR(o.odd))}
+  let opts;if(fx.length==2)opts=all.filter(o=>o.odd>=fx[0]-.005&&o.odd<=fx[1]+.005);else{opts=all.filter(o=>o.odd>=1.3);if(!opts.length&&!hasMid(r.M))opts=all.filter(o=>/^(H|A)$/.test(o.x.k)&&FAVR(o.odd));if(!opts.length)opts=all.filter(o=>o.odd>=1.15)}
   if(!opts.length)continue;const ef=o=>-Math.log(o.x.p)/Math.log(o.odd);opts.sort((a,b)=>ef(a)-ef(b));cands.push(opts[0])}
  const ef=o=>-Math.log(o.x.p)/Math.log(o.odd);cands.sort((a,b)=>(COMP.has(a.m.l)-COMP.has(b.m.l))||ef(a)-ef(b));
  const sel=[];let o=1;for(const c of cands){if(o>=target)break;sel.push(c);o*=c.odd}
