@@ -267,6 +267,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
  </div>
  <div id="lt-tabela">
  <div class="card"><div class="scroll"><table id="ttab"></table></div></div>
+ <p class="meta" style="margin:8px 2px;font-size:12px">J = jogos · V/E/D = vitórias, empates, derrotas · GP = gols marcados · GC = gols sofridos · SG = saldo de gols · Gols/j = gols por jogo somando os dois times · +2,5 = % dos jogos com mais de 2,5 gols · Ambas = % dos jogos em que os dois times marcaram · Esc./j = escanteios a favor por jogo · Cart./j = cartões recebidos por jogo</p>
  <p class="meta" style="margin-top:10px">Clique no título da coluna para ordenar. Verde: primeiros 4 · Vermelho: últimos 4 (Brasileirão e Premier League: últimos 4 e 3).</p>
 </div>
  <div class="g2" id="jog" style="display:none"></div>
@@ -495,20 +496,20 @@ function markets(lid,hid,aid,odds,cut){
  g.forEach((r,i)=>r.forEach((p,j)=>{if(i>j)H+=p;else if(i<j)A+=p;else D+=p;if(i&&j)bt+=p;tot[i+j]+=p;th[i]+=p;ta[j]+=p;sc.push([i,j,p])}));
  sc.sort((x,y)=>y[2]-x[2]);
  const M=[];const add=(grp,k,t,p,bk)=>M.push({grp,k,t,p,bk:bk||null});
- add('Resultado','H',hn+' vence',H,odds?.h);add('Resultado','D','Empate',D,odds?.d);add('Resultado','A',an+' vence',A,odds?.a);
- add('Dupla chance','1X',hn+' vence ou empata',H+D);add('Dupla chance','X2',an+' vence ou empata',A+D);add('Dupla chance','12',hn+' ou '+an+' vence (sem empate)',H+A);
- add('Empate anula','DNBH',hn+' vence (empate devolve a aposta)',H/(H+A));add('Empate anula','DNBA',an+' vence (empate devolve a aposta)',A/(H+A));
- for(const l of [0.5,1.5,2.5,3.5,4.5]){const o=over(tot,l);const isL=odds?.ou==l;add('Gols','O'+l,`Mais de ${L$(l)} gols`,o,isL?odds.ov:null);add('Gols','U'+l,`Menos de ${L$(l)} gols`,1-o,isL?odds.un:null)}
- add('Ambas marcam','BY','Ambas marcam: sim',bt);add('Ambas marcam','BN','Ambas marcam: não',1-bt);
- add('Gols do time','HS',hn+' marca pelo menos 1 gol no jogo',1-th[0]);add('Gols do time','AS',an+' marca pelo menos 1 gol no jogo',1-ta[0]);add('Gols do time','H15',hn+' marca 2 gols ou mais',over(th,1.5));add('Gols do time','A15',an+' marca 2 gols ou mais',over(ta,1.5));
- const l1=(E.lh+E.la)*E.L.h1;add('1º tempo','HT05','Mais de 0,5 gols no 1º tempo',1-pois(0,l1));add('1º tempo','HT15','Mais de 1,5 gols no 1º tempo',over(Array.from({length:15},(_,k)=>pois(k,l1)),1.5));
+ add('Resultado','H',hn+' vence o jogo',H,odds?.h);add('Resultado','D','Jogo termina empatado',D,odds?.d);add('Resultado','A',an+' vence o jogo',A,odds?.a);
+ add('Dupla chance','1X',hn+' vence ou empata o jogo',H+D);add('Dupla chance','X2',an+' vence ou empata o jogo',A+D);add('Dupla chance','12',hn+' ou '+an+' vence o jogo (qualquer um, menos empate)',H+A);
+ add('Empate devolve a aposta','DNBH',hn+' vence o jogo (se empatar, devolve o valor apostado)',H/(H+A));add('Empate devolve a aposta','DNBA',an+' vence o jogo (se empatar, devolve o valor apostado)',A/(H+A));
+ for(const l of [0.5,1.5,2.5,3.5,4.5]){const o=over(tot,l);const isL=odds?.ou==l;add('Gols','O'+l,`Mais de ${L$(l)} gols no jogo (somando os dois times)`,o,isL?odds.ov:null);add('Gols','U'+l,`Menos de ${L$(l)} gols no jogo (somando os dois times)`,1-o,isL?odds.un:null)}
+ add('Ambas marcam','BY','Os dois times marcam gol no jogo (ambas marcam: sim)',bt);add('Ambas marcam','BN','Pelo menos um time não marca gol (ambas marcam: não)',1-bt);
+ add('Gols do time','HS',hn+' marca pelo menos 1 gol no jogo',1-th[0]);add('Gols do time','AS',an+' marca pelo menos 1 gol no jogo',1-ta[0]);add('Gols do time','H15',hn+' marca 2 gols ou mais no jogo',over(th,1.5));add('Gols do time','A15',an+' marca 2 gols ou mais no jogo',over(ta,1.5));
+ const l1=(E.lh+E.la)*E.L.h1;add('1º tempo','HT05','Sai pelo menos 1 gol no 1º tempo (qualquer time)',1-pois(0,l1));add('1º tempo','HT15','Mais de 1,5 gols no 1º tempo (somando os dois times)',over(Array.from({length:15},(_,k)=>pois(k,l1)),1.5));
  const cm=E.ch+E.ca,cv=E.L.cVar*(cm/(E.L.cMean||cm));const cd=nb(cm,cv);
- for(const l of [7.5,8.5,9.5,10.5,11.5]){const o=over(cd,l);add('Escanteios','CO'+l,`Mais de ${L$(l)} escanteios`,o);add('Escanteios','CU'+l,`Menos de ${L$(l)} escanteios`,1-o)}
+ for(const l of [7.5,8.5,9.5,10.5,11.5]){const o=over(cd,l);add('Escanteios','CO'+l,`Mais de ${L$(l)} escanteios no jogo (somando os dois times)`,o);add('Escanteios','CU'+l,`Menos de ${L$(l)} escanteios no jogo (somando os dois times)`,1-o)}
  let cH=0,cE=0;const dh=Array.from({length:25},(_,k)=>pois(k,E.ch)),da=Array.from({length:25},(_,k)=>pois(k,E.ca));dh.forEach((p,i)=>da.forEach((q,j)=>{if(i>j)cH+=p*q;if(i==j)cE+=p*q}));
- add('Escanteios','CH',hn+' tem mais escanteios que o adversário',cH);add('Escanteios','CA',an+' tem mais escanteios que o adversário',1-cH-cE);
+ add('Escanteios','CH',hn+' tem mais escanteios que o adversário no jogo',cH);add('Escanteios','CA',an+' tem mais escanteios que o adversário no jogo',1-cH-cE);
  const ym2=E.yh+E.ya,yv=E.L.yVar*(ym2/(E.L.yMean||ym2));const yd=nb(ym2,yv);
- {const s1=E.L.y1,m1=ym2*s1,v1=m1+Math.max(0,yv-ym2)*s1*s1;const d1=nb(m1,Math.max(v1,m1*1.01));for(const l of [0.5,1.5,2.5])add('1º tempo','HY'+l,`Mais de ${L$(l)} cartões no 1º tempo`,over(d1,l))}
- for(const l of [2.5,3.5,4.5,5.5]){const o=over(yd,l);add('Cartões','YO'+l,`Mais de ${L$(l)} cartões`,o);add('Cartões','YU'+l,`Menos de ${L$(l)} cartões`,1-o)}
+ {const s1=E.L.y1,m1=ym2*s1,v1=m1+Math.max(0,yv-ym2)*s1*s1;const d1=nb(m1,Math.max(v1,m1*1.01));for(const l of [0.5,1.5,2.5])add('1º tempo','HY'+l,`Mais de ${L$(l)} cartões no 1º tempo (somando os dois times)`,over(d1,l))}
+ for(const l of [2.5,3.5,4.5,5.5]){const o=over(yd,l);add('Cartões','YO'+l,`Mais de ${L$(l)} cartões no jogo (somando os dois times)`,o);add('Cartões','YU'+l,`Menos de ${L$(l)} cartões no jogo (somando os dois times)`,1-o)}
  const mg=odds?.h&&odds?.d&&odds?.a?1/odds.h+1/odds.d+1/odds.a-1:null;
  return {E,M,sc:sc.slice(0,6),H,D,A,margin:mg}}
 function settle(k,m){const hs=m.hs,as=m.as,tg=hs+as;
@@ -640,8 +641,8 @@ function renderPartida(){
  if(ST.ptab=='comparar'){const H=th.H,A=ta.A,d=(a,b)=>b?a/b:null;
   body=`<div class="card"><div class="cmp" style="padding-top:14px"><div class="hb"><b>${esc(hn)} em casa</b></div><div class="c">por jogo</div><div class="ab"><b>${esc(an)} fora</b></div></div>
    ${cmpRow('Jogos',H.P,A.P,x=>x)}${cmpRow('Vitórias',d(H.W,H.P),d(A.W,A.P),pct)}${cmpRow('Empates',d(H.D,H.P),d(A.D,A.P),pct)}${cmpRow('Derrotas',d(H.L,H.P),d(A.L,A.P),pct,true)}
-   ${cmpRow('Gols marcados',d(H.GF,H.P),d(A.GF,A.P))}${cmpRow('Gols sofridos',d(H.GA,H.P),d(A.GA,A.P),f1,true)}${cmpRow('Mais de 2,5 gols',d(H.o25,H.P),d(A.o25,A.P),pct)}${cmpRow('Ambas marcam',d(H.btts,H.P),d(A.btts,A.P),pct)}${cmpRow('Sem sofrer gol',d(H.cs,H.P),d(A.cs,A.P),pct)}
-   ${cmpRow('Escanteios a favor',d(H.C,H.Cn),d(A.C,A.Cn))}${cmpRow('Escanteios contra',d(H.CA,H.Cn),d(A.CA,A.Cn),f1,true)}${cmpRow('Cartões',d(H.Y,H.Yn),d(A.Y,A.Yn),f1,true)}
+   ${cmpRow('Gols marcados',d(H.GF,H.P),d(A.GF,A.P))}${cmpRow('Gols sofridos',d(H.GA,H.P),d(A.GA,A.P),f1,true)}${cmpRow('Jogos com mais de 2,5 gols',d(H.o25,H.P),d(A.o25,A.P),pct)}${cmpRow('Jogos em que os dois marcaram',d(H.btts,H.P),d(A.btts,A.P),pct)}${cmpRow('Jogos sem sofrer gol',d(H.cs,H.P),d(A.cs,A.P),pct)}
+   ${cmpRow('Escanteios a favor',d(H.C,H.Cn),d(A.C,A.Cn))}${cmpRow('Escanteios contra',d(H.CA,H.Cn),d(A.CA,A.Cn),f1,true)}${cmpRow('Cartões recebidos',d(H.Y,H.Yn),d(A.Y,A.Yn),f1,true)}
    <div class="cmp" style="padding-bottom:14px"><div class="hb">${th.W}V ${th.D}E ${th.L}D</div><div class="c">temporada</div><div class="ab">${ta.W}V ${ta.D}E ${ta.L}D</div></div></div>`}
  if(ST.ptab=='confrontos'){const hh=h2h(hid,aid,5);
   body=`<div class="g2"><div class="card"><div class="ch"><h3>Últimos confrontos diretos</h3><span class="meta">${hh.length?`${esc(hn)} ${hh.filter(x=>resFor(x,hid)=='W').length} · empates ${hh.filter(x=>resFor(x,hid)=='D').length} · ${esc(an)} ${hh.filter(x=>resFor(x,aid)=='W').length}`:''}</span></div>${hh.length?hh.map(resRow).join(''):'<p class="meta pad" style="margin:0">Nenhum confronto nas últimas 3 temporadas desta liga.</p>'}</div>
@@ -758,8 +759,9 @@ function renderLigas(){
  const std=[...rows].sort((a,b)=>b.Pts-a.Pts||b.SG-a.SG||b.GF-a.GF);std.forEach((r,i)=>r.pos=i+1);const N=std.length;
  rows.sort((a,b)=>{const x=a[tsort.k],y=b[tsort.k];return (typeof x=='string'?x.localeCompare(y):((x??-1)-(y??-1)))*tsort.d||a.pos-b.pos});
  const cols=[['pos','#'],['n','Time'],['P','J'],['Pts','Pts'],['W','V'],['D','E'],['L','D'],['wp','% vit.'],['GF','GP'],['GA','GC'],['SG','SG'],['gpj','Gols/j'],['o25','+2,5'],['bt','Ambas'],['cf','Esc./j'],['y','Cart./j'],['f','Últimos 5']];
+ const TIP={P:'Jogos',Pts:'Pontos',W:'Vitórias',D:'Empates',L:'Derrotas',wp:'% de vitórias',GF:'Gols marcados (gols pró)',GA:'Gols sofridos (gols contra)',SG:'Saldo de gols',gpj:'Média de gols por jogo (somando os dois times)',o25:'% dos jogos com mais de 2,5 gols',bt:'% dos jogos em que os dois times marcaram',cf:'Escanteios a favor por jogo',y:'Cartões recebidos por jogo'};
  const fmt=(k,v)=>/wp|o25|bt/.test(k)?pct(v):/gpj|cf|^y$/.test(k)?f1(v):(k=='SG'&&v>0?'+'+v:v);
- $('ttab').innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th data-sort="${k}" class="${k=='n'||k=='pos'?'l':''}">${esc(l)}${tsort.k==k?(tsort.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="l"><span class="pos ${r.pos<=4?'t':r.pos>N-lg.rel?'r':''}">${r.pos}</span></td><td class="l"><span class="tcell">${logo(DB.teams[r.id])}${esc(r.n)}</span></td>${cols.slice(2,-1).map(([k])=>`<td${k=='Pts'?' style="font-weight:800"':''}>${fmt(k,r[k])}</td>`).join('')}<td>${form(lastN(r.id,5),r.id)}</td></tr>`).join('')}</tbody>`;
+ $('ttab').innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th data-sort="${k}" title="${esc(TIP[k]||'')}" class="${k=='n'||k=='pos'?'l':''}">${esc(l)}${tsort.k==k?(tsort.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td class="l"><span class="pos ${r.pos<=4?'t':r.pos>N-lg.rel?'r':''}">${r.pos}</span></td><td class="l"><span class="tcell">${logo(DB.teams[r.id])}${esc(r.n)}</span></td>${cols.slice(2,-1).map(([k])=>`<td${k=='Pts'?' style="font-weight:800"':''}>${fmt(k,r[k])}</td>`).join('')}<td>${form(lastN(r.id,5),r.id)}</td></tr>`).join('')}</tbody>`;
 }
 
 // ---------- jogadores ----------
