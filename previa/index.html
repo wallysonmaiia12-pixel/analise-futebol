@@ -603,6 +603,7 @@ const resRow=m=>`<div class="res"><span>${esc(tname(m.h))}</span><span class="s"
 function cmpRow(lab,hv,av,fmt=f1,lowBetter){const mx=Math.max(hv||0,av||0,0.0001);const hw=(lowBetter?hv<=av:hv>=av),aw=(lowBetter?av<=hv:av>=hv);
  return `<div class="cmp"><div class="hb ${hw?'w':'l'}"><i style="width:${(hv||0)/mx*100}%"></i>${fmt(hv)}</div><div class="c">${esc(lab)}</div><div class="ab ${aw?'w':'l'}"><i style="width:${(av||0)/mx*100}%"></i>${fmt(av)}</div></div>`}
 function renderPartida(){
+ if(!curMatch&&!$('ph').value&&!$('pa').value){const o=$('pjogo').options[1];if(o){curMatch=o.value;$('pjogo').value=o.value}}
  const box=$('partida');let lid=$('plg').value,hid,aid,m=null;
  if(curMatch){m=DB.matches.get(curMatch);if(m){lid=m.l;hid=m.h;aid=m.a}}
  if(!m){hid=$('ph').value;aid=$('pa').value}
