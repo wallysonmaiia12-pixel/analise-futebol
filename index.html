@@ -206,6 +206,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px Inter;color:#fff;background:var(--draw)}.ic.win{background:var(--home)}.ic.loss{background:var(--bad)}
 .pend{border:2px solid var(--acc);margin-bottom:18px}
 .tag.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.hsw a{flex:none;padding:10px 14px;font-weight:700;font-size:15px;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent}.hsw a[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
 .lselw{position:relative;display:inline-block;justify-self:start;align-self:start;width:max-content;max-width:100%}
 .lselw::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .lsel{appearance:none;-webkit-appearance:none;font:800 20px "Inter Tight",Inter;padding:8px 42px 8px 14px;min-height:46px;border-radius:12px;cursor:pointer;background:var(--card)}
@@ -228,6 +229,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 <main class="wrap">
 
 <section class="view" id="v-hoje">
+ <div class="subtabs hsw" role="tablist" style="margin:0 0 16px"><a role="tab" href="#hoje" aria-selected="true">Jogos e dicas</a><a role="tab" href="#partida" aria-selected="false">Análise de cada partida</a></div>
  <div class="hero">
   <div><div class="meta" id="hojeData"></div><h1>Jogos e melhores probabilidades</h1></div>
   <div class="kpis"><div><b class="num" id="kJogos">–</b><span>jogos no período</span></div><div><b class="num" id="kDicas">–</b><span>dicas acima do filtro</span></div></div>
@@ -248,15 +250,13 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 </section>
 
 <section class="view" id="v-partida">
- <button class="btn sec" id="voltar" style="margin-bottom:14px">← Voltar aos jogos e dicas</button>
- <details class="psel"><summary class="meta" style="cursor:pointer;margin-bottom:10px">Escolher outro jogo ou simular um confronto</summary>
+ <div class="subtabs hsw" role="tablist" style="margin:0 0 16px"><a role="tab" href="#hoje" aria-selected="false">Jogos e dicas</a><a role="tab" href="#partida" aria-selected="true">Análise de cada partida</a></div>
  <div class="row" style="margin-bottom:14px">
   <label class="f">Liga<select id="plg"></select></label>
   <label class="f" style="flex:1;min-width:220px">Próximos jogos<select id="pjogo"></select></label>
   <label class="f">Simular: mandante<select id="ph"></select></label>
   <label class="f">visitante<select id="pa"></select></label>
  </div>
- </details>
  <div id="partida"></div>
 </section>
 
@@ -603,7 +603,7 @@ const resRow=m=>`<div class="res"><span>${esc(tname(m.h))}</span><span class="s"
 function cmpRow(lab,hv,av,fmt=f1,lowBetter){const mx=Math.max(hv||0,av||0,0.0001);const hw=(lowBetter?hv<=av:hv>=av),aw=(lowBetter?av<=hv:av>=hv);
  return `<div class="cmp"><div class="hb ${hw?'w':'l'}"><i style="width:${(hv||0)/mx*100}%"></i>${fmt(hv)}</div><div class="c">${esc(lab)}</div><div class="ab ${aw?'w':'l'}"><i style="width:${(av||0)/mx*100}%"></i>${fmt(av)}</div></div>`}
 function renderPartida(){
- if(!curMatch&&!$('ph').value)document.querySelector('.psel').open=true;
+ if(!curMatch&&!$('ph').value&&!$('pa').value){const o=$('pjogo').options[1];if(o){curMatch=o.value;$('pjogo').value=o.value}}
  const box=$('partida');let lid=$('plg').value,hid,aid,m=null;
  if(curMatch){m=DB.matches.get(curMatch);if(m){lid=m.l;hid=m.h;aid=m.a}}
  if(!m){hid=$('ph').value;aid=$('pa').value}
@@ -918,7 +918,6 @@ $('registrar').onclick=()=>{if(!SLIP.length){$('copiaMsg').textContent='O bilhet
 $('selLigaT').onchange=()=>{ST.ligaT=$('selLigaT').value;save();renderLigas()};
 $('selLigaH').onchange=()=>{ST.liga=$('selLigaH').value;save();renderHoje()};
 document.querySelectorAll('[data-ltab]').forEach(b=>b.onclick=()=>{ST.ltab=b.dataset.ltab;renderLigas()});
-$('voltar').onclick=()=>{location.hash='hoje'};
 $('refresh').onclick=()=>loadAll(true);
 document.body.addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){ST[c.dataset.k]=c.dataset.v;save();renderCur();return}
