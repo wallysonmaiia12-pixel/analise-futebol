@@ -496,8 +496,8 @@ function markets(lid,hid,aid,odds,cut){
  sc.sort((x,y)=>y[2]-x[2]);
  const M=[];const add=(grp,k,t,p,bk)=>M.push({grp,k,t,p,bk:bk||null});
  add('Resultado','H',hn+' vence',H,odds?.h);add('Resultado','D','Empate',D,odds?.d);add('Resultado','A',an+' vence',A,odds?.a);
- add('Dupla chance','1X',hn+' ou empate',H+D);add('Dupla chance','X2',an+' ou empate',A+D);add('Dupla chance','12',hn+' ou '+an,H+A);
- add('Empate anula','DNBH',hn+' (empate anula)',H/(H+A));add('Empate anula','DNBA',an+' (empate anula)',A/(H+A));
+ add('Dupla chance','1X',hn+' vence ou empata',H+D);add('Dupla chance','X2',an+' vence ou empata',A+D);add('Dupla chance','12',hn+' ou '+an+' vence (sem empate)',H+A);
+ add('Empate anula','DNBH',hn+' vence (empate devolve a aposta)',H/(H+A));add('Empate anula','DNBA',an+' vence (empate devolve a aposta)',A/(H+A));
  for(const l of [0.5,1.5,2.5,3.5,4.5]){const o=over(tot,l);const isL=odds?.ou==l;add('Gols','O'+l,`Mais de ${L$(l)} gols`,o,isL?odds.ov:null);add('Gols','U'+l,`Menos de ${L$(l)} gols`,1-o,isL?odds.un:null)}
  add('Ambas marcam','BY','Ambas marcam: sim',bt);add('Ambas marcam','BN','Ambas marcam: não',1-bt);
  add('Gols do time','HS',hn+' marca',1-th[0]);add('Gols do time','AS',an+' marca',1-ta[0]);add('Gols do time','H15',hn+' mais de 1,5 gols',over(th,1.5));add('Gols do time','A15',an+' mais de 1,5 gols',over(ta,1.5));
