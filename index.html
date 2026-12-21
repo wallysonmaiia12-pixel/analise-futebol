@@ -584,6 +584,7 @@ function renderHoje(){
     ${r?p3(r.H,r.D,r.A):'<div></div>'}
     ${pk?`<div class="pkc"><div class="t">${esc(pk.t)}<small>${pct(pk.p)} de chance${pk.bk&&pk.p*pk.bk>1?' · <span style="color:var(--acc)">valor</span>':''}${ps.length>1?' · +'+(ps.length-1)+' dica'+(ps.length>2?'s':''):''}</small></div><div class="o">${f2(pk.bk||1/pk.p)}</div></div>`:'<div class="pkc"><div class="t muted">Sem dica acima do filtro</div></div>'}
     ${pk?addBtn(m,pk):'<span></span>'}</div>`}).join('')+'</div>'}}
+ if(minp>1/(mino*1.06)+.005)h=`<div class="card pad" style="margin-bottom:10px;border-color:var(--gold)"><b>Atenção:</b> <span class="meta">Seleções com ${Math.round(minp*100)}% de chance pagam no máximo ~${f2(1/(minp*1.06))}, abaixo da odd mínima de ${f2(mino)}. Baixe a chance mínima ou a odd mínima nos filtros avançados para ver mais dicas.</span></div>`+h;
  $('lista').innerHTML=h;
 }
 
@@ -781,7 +782,8 @@ let lastMult=[];
 function updCalc(){const a=+$('alvo').value||0,s=+$('stake').value||0;$('ret').textContent=brl(a*s);$('luc').textContent=brl(a*s-s)}
 function gerar(){MULTUSED=true;
  const target=+$('alvo').value,days=+$('mwin').value,fx=$('mfaixa').value.split('-').map(Number);
- let minp=+$('mminp').value;if(fx.length==2)minp=Math.min(minp,Math.max(.3,1/fx[1]*0.92));const cands=[];
+ const userp=+$('mminp').value;let minp=userp;if(fx.length==2)minp=Math.min(minp,Math.max(.3,1/fx[1]*0.92));
+ gerar.note=minp<userp?`Seleções com ${Math.round(userp*100)}% de chance pagam no máximo ~${f2(1/(userp*1.06))}. Para a faixa de odd ${fx.map(f2).join(' a ')}, a chance de cada seleção fica perto de ${Math.round(100/(fx[1]*1.06))}% a ${Math.round(100/(fx[0]*1.06))}%, então usamos essa faixa de chance. Para seleções mais seguras, escolha uma faixa de odd menor.`:'';const cands=[];
  for(const m of upcoming().filter(m=>inWindow(m,days))){const r=markets(m.l,m.h,m.a,m.o);if(!r)continue;
   const all=r.M.filter(x=>x.p>=minp&&x.p<.92&&!NOPICK(x)).map(x=>({m,x,odd:x.bk||+(1/(x.p*1.06)).toFixed(2),est:!x.bk}));
   let opts;if(fx.length==2)opts=all.filter(o=>o.odd>=fx[0]-.005&&o.odd<=fx[1]+.005);else{opts=all.filter(o=>o.odd>=1.3);if(!opts.length&&!hasMid(r.M))opts=all.filter(o=>/^(H|A)$/.test(o.x.k)&&FAVR(o.odd));if(!opts.length)opts=all.filter(o=>o.odd>=1.15)}
@@ -789,7 +791,7 @@ function gerar(){MULTUSED=true;
  const ef=o=>-Math.log(o.x.p)/Math.log(o.odd);cands.sort((a,b)=>(COMP.has(a.m.l)-COMP.has(b.m.l))||ef(a)-ef(b));
  const sel=[];let o=1;for(const c of cands){if(o>=target)break;sel.push(c);o*=c.odd}
  for(let i=sel.length-1;i>=0;i--){const t=o/sel[i].odd;if(t>=target){o=t;sel.splice(i,1)}}
- lastMult=sel;renderMult(o>=target);if(LOADING&&$('mult'))$('mult').insertAdjacentHTML('afterbegin',`<div class="card pad" style="margin-bottom:10px;border-color:var(--gold)"><b>Ainda carregando as ligas…</b> <span class="meta">A múltipla será refeita sozinha quando todos os jogos chegarem.</span></div>`)}
+ lastMult=sel;renderMult(o>=target);if(gerar.note&&$('mult'))$('mult').insertAdjacentHTML('afterbegin',`<div class="card pad" style="margin-bottom:10px;border-color:var(--gold)"><b>Atenção:</b> <span class="meta">${gerar.note}</span></div>`);if(LOADING&&$('mult'))$('mult').insertAdjacentHTML('afterbegin',`<div class="card pad" style="margin-bottom:10px;border-color:var(--gold)"><b>Ainda carregando as ligas…</b> <span class="meta">A múltipla será refeita sozinha quando todos os jogos chegarem.</span></div>`)}
 function renderMult(ok){
  const sel=lastMult,s=+$('stake').value||0;const o=sel.reduce((a,c)=>a*c.odd,1),p=sel.reduce((a,c)=>a*c.x.p,1);
  if(!sel.length){$('mult').innerHTML='<div class="card empty">Não há jogos suficientes com essa chance mínima e essa faixa de odd no período. Aumente o período, troque a faixa de odd ou reduza a chance mínima.</div>';return}
