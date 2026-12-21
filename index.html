@@ -487,7 +487,7 @@ function markets(lid,hid,aid,odds,cut){
  for(const l of [0.5,1.5,2.5,3.5,4.5]){const o=over(tot,l);const isL=odds?.ou==l;add('Gols','O'+l,`Mais de ${L$(l)} gols`,o,isL?odds.ov:null);add('Gols','U'+l,`Menos de ${L$(l)} gols`,1-o,isL?odds.un:null)}
  add('Ambas marcam','BY','Ambas marcam: sim',bt);add('Ambas marcam','BN','Ambas marcam: não',1-bt);
  add('Gols do time','HS',hn+' marca',1-th[0]);add('Gols do time','AS',an+' marca',1-ta[0]);add('Gols do time','H15',hn+' mais de 1,5 gols',over(th,1.5));add('Gols do time','A15',an+' mais de 1,5 gols',over(ta,1.5));
- const l1=(E.lh+E.la)*E.L.h1;add('1º tempo','HT05','Gol no 1º tempo',1-pois(0,l1));add('1º tempo','HT15','1º tempo mais de 1,5 gols',over(Array.from({length:15},(_,k)=>pois(k,l1)),1.5));
+ const l1=(E.lh+E.la)*E.L.h1;add('1º tempo','HT05','Mais de 0,5 gols no 1º tempo',1-pois(0,l1));add('1º tempo','HT15','Mais de 1,5 gols no 1º tempo',over(Array.from({length:15},(_,k)=>pois(k,l1)),1.5));
  const cm=E.ch+E.ca,cv=E.L.cVar*(cm/(E.L.cMean||cm));const cd=nb(cm,cv);
  for(const l of [7.5,8.5,9.5,10.5,11.5]){const o=over(cd,l);add('Escanteios','CO'+l,`Mais de ${L$(l)} escanteios`,o);add('Escanteios','CU'+l,`Menos de ${L$(l)} escanteios`,1-o)}
  let cH=0,cE=0;const dh=Array.from({length:25},(_,k)=>pois(k,E.ch)),da=Array.from({length:25},(_,k)=>pois(k,E.ca));dh.forEach((p,i)=>da.forEach((q,j)=>{if(i>j)cH+=p*q;if(i==j)cE+=p*q}));
