@@ -326,7 +326,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 <div class="notice"><b>Jogue com responsabilidade.</b> As probabilidades são estimativas de um modelo estatístico (Poisson com força de ataque e defesa em casa e fora, misturado com as odds do mercado quando existem). Nenhuma aposta é garantida: favoritos perdem com frequência e as casas embutem uma margem nas odds, por isso a maioria dos apostadores perde dinheiro no longo prazo. Aposte só o que pode perder. Proibido para menores de 18 anos.</div>
 </main>
 <a class="btn fab" id="fab" href="#bilhete">Bilhete <span id="fabn"></span></a>
-<footer><div class="wrap row"><span class="row"><span class="age">18+</span> Conteúdo informativo. Dados: ESPN · odds de mercado: DraftKings.</span><button class="btn sec sm" id="refresh">Atualizar dados</button></div></footer>
+<footer><div class="wrap row"><span class="row"><span class="age">18+</span> Conteúdo informativo. Dados: ESPN · odds de mercado: DraftKings. · versão 21/12 · 15 ligas</span><button class="btn sec sm" id="refresh">Atualizar dados</button></div></footer>
 
 <script>
 {
@@ -352,7 +352,7 @@ const logo=(t,cls='logo')=>t?.lg&&!NOLOGO?`<img class="${cls}" src="${esc(t.lg)}
 
 // ---------- dados ----------
 const DB={matches:new Map(),teams:{},season:{},leaders:{}};
-let loaded=0,total=1;
+let loaded=0,total=1,LOADING=true,MULTUSED=false;
 function prog(msg,ok){$('status').textContent=msg;$('sync').classList.toggle('ok',!!ok);$('prog').firstChild.style.width=ok?'0':Math.min(100,loaded/total*100)+'%'}
 function am(x){if(x==null)return null;if(typeof x=='string'){if(/even/i.test(x))return 2;x=parseFloat(x)}if(!isFinite(x)||x==0)return null;return x>0?1+x/100:1+100/Math.abs(x)}
 function parseOdds(c){const o=(c.odds||[])[0];if(!o)return null;const ml=o.moneyline||{};
@@ -396,7 +396,7 @@ async function loadMonth(lid,mon,season,force){
 }
 async function pool(tasks,n){let i=0;const run=async()=>{while(i<tasks.length){const t=tasks[i++];await t();loaded++;prog(`Carregando jogos… ${Math.round(loaded/total*100)}%`)}};await Promise.all(Array.from({length:n},run))}
 async function loadSnapshot(){
- NOLOGO=true;
+ NOLOGO=true;LOADING=false;
  let j=null;try{const r=await fetch('dados.json');if(r.ok)j=await r.json()}catch(e){}
  if(!j){prog('Não foi possível carregar os dados.');return}
  Object.assign(DB.season,j.season);Object.assign(DB.teams,j.teams);Object.assign(DB.leaders,j.leaders);
@@ -421,8 +421,9 @@ async function loadAll(force){
   for(const k of (l.comp?[]:[1,2])){const y=sy-k;const rng=l.br?[ym(y,1),ym(y,12)]:[ym(y,8),ym(y+1,5)];for(const m of monthsBetween(...rng))hist.push(()=>loadMonth(l.id,m,y,false))}
   getJSON(API+l.id+'/statistics').then(s=>{if(s){DB.leaders[l.id]=s.stats||[];if(route()=='jogadores')renderJog()}});
  }
- total=LG.length+cur.length;await pool(cur,6);invalidate();renderAll();
+ total=LG.length+cur.length;await pool(cur,6);invalidate();renderAll();if(MULTUSED)gerar();
  total=loaded+hist.length;await pool(hist,4);invalidate();
+ LOADING=false;if(MULTUSED)gerar();
  prog('Ao vivo · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),true);
  renderAll();
 }
@@ -767,7 +768,7 @@ function renderJog(){
 // ---------- múltipla ----------
 let lastMult=[];
 function updCalc(){const a=+$('alvo').value||0,s=+$('stake').value||0;$('ret').textContent=brl(a*s);$('luc').textContent=brl(a*s-s)}
-function gerar(){
+function gerar(){MULTUSED=true;
  const target=+$('alvo').value,days=+$('mwin').value,fx=$('mfaixa').value.split('-').map(Number);
  let minp=+$('mminp').value;if(fx.length==2)minp=Math.min(minp,Math.max(.3,1/fx[1]*0.92));const cands=[];
  for(const m of upcoming().filter(m=>inWindow(m,days))){const r=markets(m.l,m.h,m.a,m.o);if(!r)continue;
@@ -777,7 +778,7 @@ function gerar(){
  const ef=o=>-Math.log(o.x.p)/Math.log(o.odd);cands.sort((a,b)=>(COMP.has(a.m.l)-COMP.has(b.m.l))||ef(a)-ef(b));
  const sel=[];let o=1;for(const c of cands){if(o>=target)break;sel.push(c);o*=c.odd}
  for(let i=sel.length-1;i>=0;i--){const t=o/sel[i].odd;if(t>=target){o=t;sel.splice(i,1)}}
- lastMult=sel;renderMult(o>=target)}
+ lastMult=sel;renderMult(o>=target);if(LOADING&&$('mult'))$('mult').insertAdjacentHTML('afterbegin',`<div class="card pad" style="margin-bottom:10px;border-color:var(--gold)"><b>Ainda carregando as ligas…</b> <span class="meta">A múltipla será refeita sozinha quando todos os jogos chegarem.</span></div>`)}
 function renderMult(ok){
  const sel=lastMult,s=+$('stake').value||0;const o=sel.reduce((a,c)=>a*c.odd,1),p=sel.reduce((a,c)=>a*c.x.p,1);
  $('mchance').textContent=sel.length?pct(p):'–';
