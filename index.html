@@ -272,7 +272,8 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
    <label class="f">Odd desejada<input id="alvo" type="number" min="1.2" step="0.1" value="10" inputmode="decimal"></label>
    <label class="f">Valor (R$)<input id="stake" type="number" min="1" step="1" value="10" inputmode="decimal"></label>
    <label class="f">Jogos dos próximos<select id="mwin"><option value="0">Hoje</option><option value="1">2 dias</option><option value="2" selected>3 dias</option><option value="6">7 dias</option></select></label>
-   <label class="f">Chance mínima por seleção<select id="mminp"><option value=".6">60%</option><option value=".65">65%</option><option value=".7" selected>70%</option><option value=".75">75%</option><option value=".8">80%</option></select></label>
+   <label class="f">Odd por jogo<select id="mfaixa"><option value="">Qualquer (recomendado)</option><option value="1.15-1.30">1,15 até 1,30</option><option value="1.31-1.45">1,31 até 1,45</option><option value="1.46-1.60">1,46 até 1,60</option><option value="1.61-1.80">1,61 até 1,80</option><option value="1.81-2.00">1,81 até 2,00</option><option value="2.01-2.30">2,01 até 2,30</option><option value="2.31-2.65">2,31 até 2,65</option><option value="2.66-3.00">2,66 até 3,00</option></select></label>
+   <label class="f">Chance mínima por seleção<select id="mminp"><option value=".3">30%</option><option value=".4">40%</option><option value=".5">50%</option><option value=".55">55%</option><option value=".6">60%</option><option value=".65">65%</option><option value=".7" selected>70%</option><option value=".75">75%</option><option value=".8">80%</option></select></label>
    <button class="btn" id="gerar">Montar múltipla</button>
   </div>
   <div class="outs">
@@ -511,7 +512,7 @@ const upcoming=()=>[...DB.matches.values()].filter(m=>m.st=='pre'&&new Date(m.d)
 function inWindow(m,days){const t=new Date();t.setHours(0,0,0,0);const end=new Date(t);end.setDate(end.getDate()+days+1);const d=new Date(m.d);return d>=t&&d<end}
 const tname=id=>DB.teams[id]?.s||'?';
 const conf=p=>p>=.78?['hi','Alta']:p>=.68?['md','Média']:['','Moderada'];
-const NOPICK=/^(O0\.5|U0\.5|BY|BN)$/;
+const NOPICK=/^(O0\.5$|U|CU|YU|BY$|BN$)/;
 const ODD=x=>x.bk||1/x.p;
 const FAVR=o=>o>=1.145&&o<=1.205;
 const hasMid=M=>M.some(x=>!NOPICK.test(x.k)&&x.p>.5&&ODD(x)>=1.295&&ODD(x)<=1.805);
@@ -757,10 +758,11 @@ function renderJog(){
 let lastMult=[];
 function updCalc(){const a=+$('alvo').value||0,s=+$('stake').value||0;$('ret').textContent=brl(a*s);$('luc').textContent=brl(a*s-s)}
 function gerar(){
- const target=+$('alvo').value,days=+$('mwin').value,minp=+$('mminp').value;const cands=[];
+ const target=+$('alvo').value,days=+$('mwin').value,fx=$('mfaixa').value.split('-').map(Number);
+ let minp=+$('mminp').value;if(fx.length==2)minp=Math.min(minp,Math.max(.3,1/fx[1]*0.92));const cands=[];
  for(const m of upcoming().filter(m=>inWindow(m,days))){const r=markets(m.l,m.h,m.a,m.o);if(!r)continue;
   const all=r.M.filter(x=>x.p>=minp&&x.p<.92&&!NOPICK.test(x.k)).map(x=>({m,x,odd:x.bk||+(1/(x.p*1.06)).toFixed(2),est:!x.bk}));
-  let opts=all.filter(o=>o.odd>=1.3);if(!opts.length&&!hasMid(r.M))opts=all.filter(o=>/^(H|A)$/.test(o.x.k)&&FAVR(o.odd));
+  let opts;if(fx.length==2)opts=all.filter(o=>o.odd>=fx[0]-.005&&o.odd<=fx[1]+.005);else{opts=all.filter(o=>o.odd>=1.3);if(!opts.length&&!hasMid(r.M))opts=all.filter(o=>/^(H|A)$/.test(o.x.k)&&FAVR(o.odd))}
   if(!opts.length)continue;const ef=o=>-Math.log(o.x.p)/Math.log(o.odd);opts.sort((a,b)=>ef(a)-ef(b));cands.push(opts[0])}
  const ef=o=>-Math.log(o.x.p)/Math.log(o.odd);cands.sort((a,b)=>ef(a)-ef(b));
  const sel=[];let o=1;for(const c of cands){if(o>=target)break;sel.push(c);o*=c.odd}
@@ -769,7 +771,7 @@ function gerar(){
 function renderMult(ok){
  const sel=lastMult,s=+$('stake').value||0;const o=sel.reduce((a,c)=>a*c.odd,1),p=sel.reduce((a,c)=>a*c.x.p,1);
  $('mchance').textContent=sel.length?pct(p):'–';
- if(!sel.length){$('mult').innerHTML='<div class="card empty">Não há jogos suficientes com essa chance mínima no período. Aumente o período ou reduza a chance mínima.</div>';return}
+ if(!sel.length){$('mult').innerHTML='<div class="card empty">Não há jogos suficientes com essa chance mínima e essa faixa de odd no período. Aumente o período, troque a faixa de odd ou reduza a chance mínima.</div>';return}
  $('ret').textContent=brl(o*s);$('luc').textContent=brl(o*s-s);
  $('mult').innerHTML=`<div class="card"><div class="ch"><h3>${sel.length} seleções · odd total ${f2(o)}</h3>${ok?'':'<span class="tag md">não chegou na odd desejada</span>'}</div>
  ${sel.map(c=>`<div class="sel"><div><b>${esc(c.x.t)}</b><small>${esc(tname(c.m.h))} x ${esc(tname(c.m.a))} · ${esc(LN[c.m.l])} · ${esc(fmtD(c.m.d))} · chance ${pct(c.x.p)}</small></div><div class="o">${f2(c.odd)}<small class="meta" style="display:block;font:500 11px Inter">${c.est?'estimada':'DraftKings'}</small></div></div>`).join('')}
@@ -871,16 +873,16 @@ function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida
 function renderAll(){const keep=$('pjogo').value;fillPartidaSel();if(keep)$('pjogo').value=keep;renderSlip();renderCur()}
 addEventListener('hashchange',show);
 fillLeagueSel('plg');
-const PREF=ls.get('prefs')||{};for(const k of ['minp','mino','mode','plg','alvo','stake','mwin','mminp','sstake'])if(PREF[k]!=null&&$(k))$(k).value=PREF[k];
+const PREF=ls.get('prefs')||{};for(const k of ['minp','mino','mode','plg','alvo','stake','mwin','mminp','mfaixa','sstake'])if(PREF[k]!=null&&$(k))$(k).value=PREF[k];
 for(const k of ['dias','liga','ligaT','ligaJ'])if(PREF[k]!=null)ST[k]=PREF[k];
-const save=()=>ls.set('prefs',{...Object.fromEntries(['casa','minp','mino','mode','plg','alvo','stake','mwin','mminp','sstake'].map(k=>[k,$(k).value])),dias:ST.dias,liga:ST.liga,ligaT:ST.ligaT,ligaJ:ST.ligaJ});
+const save=()=>ls.set('prefs',{...Object.fromEntries(['casa','minp','mino','mode','plg','alvo','stake','mwin','mminp','mfaixa','sstake'].map(k=>[k,$(k).value])),dias:ST.dias,liga:ST.liga,ligaT:ST.ligaT,ligaJ:ST.ligaJ});
 ['minp','mode','mino'].forEach(i=>$(i).onchange=()=>{save();renderHoje()});
 $('plg').onchange=()=>{curMatch=null;save();fillPartidaSel();renderPartida()};
 $('pjogo').onchange=()=>{curMatch=$('pjogo').value||null;renderPartida()};
 $('ph').onchange=$('pa').onchange=()=>{curMatch=null;$('pjogo').value='';renderPartida()};
 $('ttab').onclick=e=>{const k=e.target.closest('th')?.dataset.sort;if(!k||k=='f')return;tsort={k:k=='pos'?'Pts':k,d:tsort.k==k?-tsort.d:(k=='n'?1:-1)};renderLigas()};
 ['alvo','stake'].forEach(i=>$(i).oninput=()=>{save();updCalc();if(lastMult.length)renderMult(true)});
-['mwin','mminp'].forEach(i=>$(i).onchange=save);
+['mwin','mminp','mfaixa'].forEach(i=>$(i).onchange=save);
 $('gerar').onclick=gerar;
 $('sstake').oninput=()=>{save();calcSlip()};
 $('slip').oninput=e=>{const i=e.target.dataset.i;if(i!=null){SLIP[i].odd=+e.target.value||1;ls.set('slip',SLIP);calcSlip()}};
