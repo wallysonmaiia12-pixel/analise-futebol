@@ -512,8 +512,8 @@ const upcoming=()=>[...DB.matches.values()].filter(m=>m.st=='pre'&&new Date(m.d)
 function inWindow(m,days){const t=new Date();t.setHours(0,0,0,0);const end=new Date(t);end.setDate(end.getDate()+days+1);const d=new Date(m.d);return d>=t&&d<end}
 const tname=id=>DB.teams[id]?.s||'?';
 const conf=p=>p>=.78?['hi','Alta']:p>=.68?['md','Média']:['','Moderada'];
-const UMIN={U:1.6,CU:1.5,YU:1.7};
-const NOPICK=x=>{if(/^(O0\.5|U0\.5|BY|BN)$/.test(x.k))return true;const u=x.k.match(/^(U|CU|YU)\d/);if(u)return !((x.bk||1/x.p)>=UMIN[u[1]]&&x.p>=.55);return false};
+const UMIN={U:1.6,CU:1.5,YU:1.7},ULINE={U:4.5,CU:10.5,YU:5.5};
+const NOPICK=x=>{if(/^(O0\.5|U0\.5|BY|BN)$/.test(x.k))return true;const u=x.k.match(/^(U|CU|YU)(\d+(?:\.\d)?)$/);if(u)return !(+u[2]>=ULINE[u[1]]&&(x.bk||1/x.p)>=UMIN[u[1]]&&x.p>=.55);return false};
 const ODD=x=>x.bk||1/x.p;
 const FAVR=o=>o>=1.145&&o<=1.205;
 const hasMid=M=>M.some(x=>!NOPICK(x)&&x.p>.5&&ODD(x)>=1.295&&ODD(x)<=1.805);
