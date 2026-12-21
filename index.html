@@ -889,7 +889,7 @@ $('ahist').onclick=e=>{const btn=e.target.closest('[data-hdel]');if(!btn)return;
 // ---------- navegação ----------
 const ROUTES=['hoje','partida','ligas','multipla','bilhete','apostas','desempenho'];
 const route=()=>{const h=location.hash.slice(1);if(h=='jogadores'){ST.ltab='jogadores';return 'ligas'}return h=='tabela'?'ligas':ROUTES.includes(h)?h:'hoje'};
-function show(){const r=route();ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x==r));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+(r=='partida'?'hoje':r)));renderCur();renderSlip();if(r=='hoje'&&show.last=='partida'&&show.y!=null)requestAnimationFrame(()=>scrollTo(0,show.y));else if(r!=show.last)scrollTo(0,0);show.last=r}
+function show(){const r=route();ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x==r));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+(r=='partida'?'hoje':r)));renderCur();renderSlip();if(r=='hoje'&&show.last=='partida'&&show.y!=null)setTimeout(()=>scrollTo(0,show.y),0);else if(r!=show.last)scrollTo(0,0);show.last=r}
 function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida,ligas:renderLigas,bilhete:renderSlip,apostas:renderApostas,desempenho:renderDesemp})[r]?.()}catch(e){console.error(e)}}
 function renderAll(){const keep=$('pjogo').value;fillPartidaSel();if(keep)$('pjogo').value=keep;renderSlip();renderCur()}
 addEventListener('hashchange',show);
