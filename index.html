@@ -206,6 +206,10 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px Inter;color:#fff;background:var(--draw)}.ic.win{background:var(--home)}.ic.loss{background:var(--bad)}
 .pend{border:2px solid var(--acc);margin-bottom:18px}
 .tag.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lselw{position:relative;display:inline-block;justify-self:start;align-self:start;width:max-content;max-width:100%}
+.lselw::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.lsel{appearance:none;-webkit-appearance:none;font:800 20px "Inter Tight",Inter;padding:8px 42px 8px 14px;min-height:46px;border-radius:12px;cursor:pointer;background:var(--card)}
+.lselw.sm .lsel{font:600 15px Inter;min-height:40px;padding:6px 38px 6px 12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -214,7 +218,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
  <div class="wrap bar1">
   <a class="brand" href="#hoje"><i><svg viewBox="0 0 24 24"><path d="M4 17l5-6 4 3 7-9" stroke="#0b0e13" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span id="brandName">Análise de Futebol</span></a>
   <nav class="tabs" id="nav">
-   <a href="#hoje">Jogos e dicas</a><a href="#partida">Análise da partida</a><a href="#ligas">Classificação</a><a href="#jogadores">Jogadores</a><a href="#multipla">Montar múltipla</a><a href="#bilhete">Bilhete <span id="nslip"></span></a><a href="#apostas">Minhas apostas</a><a href="#desempenho">Desempenho</a>
+   <a href="#hoje">Jogos e dicas</a><a href="#partida">Análise da partida</a><a href="#ligas">Classificação</a><a href="#multipla">Montar múltipla</a><a href="#bilhete">Bilhete <span id="nslip"></span></a><a href="#apostas">Minhas apostas</a><a href="#desempenho">Desempenho</a>
   </nav>
   <div class="sync" id="sync"><b></b><span id="status">Carregando…</span></div>
  </div>
@@ -231,7 +235,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
  <div id="feat" class="feat"></div>
  <div class="filters">
   <div class="chips" id="cDias"></div>
-  <div class="chips" id="cLigas"></div>
+  <label class="lselw sm"><select id="selLigaH" class="lsel" aria-label="Liga"></select></label>
   <details class="adv"><summary>⚙ Filtros avançados</summary>
    <div class="row">
     <label class="f">Probabilidade mínima<select id="minp"><option value=".6">60%</option><option value=".65">65%</option><option value=".7" selected>70%</option><option value=".75">75%</option><option value=".8">80%</option></select></label>
@@ -254,14 +258,15 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 </section>
 
 <section class="view" id="v-ligas">
- <div class="chips" id="cLigasT" style="margin-bottom:14px"></div>
+ <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;gap:12px">
+  <label class="lselw"><select id="selLigaT" class="lsel" aria-label="Campeonato"></select></label>
+  <div class="subtabs" role="tablist" style="margin:0;border:0"><button role="tab" data-ltab="tabela">Classificação</button><button role="tab" data-ltab="jogadores">Jogadores</button></div>
+ </div>
+ <div id="lt-tabela">
  <div class="card"><div class="scroll"><table id="ttab"></table></div></div>
  <p class="meta" style="margin-top:10px">Clique no título da coluna para ordenar. Verde: primeiros 4 · Vermelho: últimos 4 (Brasileirão e Premier League: últimos 4 e 3).</p>
-</section>
-
-<section class="view" id="v-jogadores">
- <div class="chips" id="cLigasJ" style="margin-bottom:14px"></div>
- <div class="g2" id="jog"></div>
+</div>
+ <div class="g2" id="jog" style="display:none"></div>
 </section>
 
 <section class="view" id="v-multipla">
@@ -419,7 +424,7 @@ async function loadAll(force){
   const a=ym(c0.getUTCFullYear(),c0.getUTCMonth()+1),b=Math.min(ym(cN.getUTCFullYear(),cN.getUTCMonth()+1),nextYm);
   for(const m of monthsBetween(a,b))cur.push(()=>loadMonth(l.id,m,sy,force));
   for(const k of (l.comp?[]:[1,2])){const y=sy-k;const rng=l.br?[ym(y,1),ym(y,12)]:[ym(y,8),ym(y+1,5)];for(const m of monthsBetween(...rng))hist.push(()=>loadMonth(l.id,m,y,false))}
-  getJSON(API+l.id+'/statistics').then(s=>{if(s){DB.leaders[l.id]=s.stats||[];if(route()=='jogadores')renderJog()}});
+  getJSON(API+l.id+'/statistics').then(s=>{if(s){DB.leaders[l.id]=s.stats||[];if(route()=='ligas'&&ST.ltab=='jogadores'&&ST.ligaT==l.id)renderJog()}});
  }
  total=LG.length+cur.length;await pool(cur,6);invalidate();renderAll();if(MULTUSED)gerar();
  total=loaded+hist.length;await pool(hist,4);invalidate();
@@ -541,10 +546,12 @@ const addBtn=(m,x)=>`<button class="add ${inSlip(m.id,x.t)?'in':''}" data-add="$
 // ---------- jogos e dicas ----------
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const DIAS=[['0','Hoje'],['1','Hoje e amanhã'],['2','3 dias'],['6','7 dias'],['13','14 dias']];
-const ST={dias:'2',liga:'',ligaT:'eng.1',ligaJ:'eng.1',ptab:'resumo'};
+const ST={dias:'2',liga:'',ligaT:'eng.1',ligaJ:'eng.1',ptab:'resumo',ltab:'tabela'};
+function ligaOpts(all){const og=(lab,f)=>`<optgroup label="${lab}">${LG.filter(f).map(l=>`<option value="${l.id}">${esc(l.n)}</option>`).join('')}</optgroup>`;
+ return (all?'<option value="">Todas as ligas</option><option value="top">Só as 6 principais</option>':'')+og('Ligas principais',l=>!l.comp)+og('Ligas complementares',l=>l.comp)}
 function chips(el,items,val,key){$(el).innerHTML=items.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${v==val}">${esc(l)}</button>`).join('')}
 function renderHoje(){
- chips('cDias',DIAS,ST.dias,'dias');chips('cLigas',[['','Todas as ligas'],['top','Só as principais'],...LG.map(l=>[l.id,l.n])],ST.liga,'liga');
+ chips('cDias',DIAS,ST.dias,'dias');$('selLigaH').innerHTML=ligaOpts(true);$('selLigaH').value=ST.liga;
  $('hojeData').textContent=cap(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
  const days=+ST.dias,minp=+$('minp').value,mode=$('mode').value,mino=+$('mino').value;
  const ms=upcoming().filter(m=>inWindow(m,days)&&(!ST.liga||(ST.liga=='top'?!COMP.has(m.l):m.l==ST.liga)));
@@ -570,7 +577,7 @@ function renderHoje(){
  let h='';
  for(const [k,arr] of byDay){h+=`<div class="day">${esc(cap(new Date(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})))}</div>`;
   const byL=new Map();for(const x of arr){if(!byL.has(x.m.l))byL.set(x.m.l,[]);byL.get(x.m.l).push(x)}
-  for(const [lid,ls_] of byL){h+=`<div class="card" style="margin-bottom:10px"><div class="lgh"><span class="row" style="gap:8px">${esc(LN[lid])}${compTag(lid)}</span><small>${ls_.length} ${ls_.length>1?'jogos':'jogo'}</small></div>`+ls_.map(({m,r,ps})=>{const pk=ps[0];
+  for(const [lid,ls_] of [...byL].sort((a,b)=>COMP.has(a[0])-COMP.has(b[0]))){h+=`<div class="card" style="margin-bottom:10px"><div class="lgh"><span class="row" style="gap:8px">${esc(LN[lid])}${compTag(lid)}</span><small>${ls_.length} ${ls_.length>1?'jogos':'jogo'}</small></div>`+ls_.map(({m,r,ps})=>{const pk=ps[0];
    return `<div class="match" data-open="${esc(m.id)}"><div class="tm">${esc(hhmm(m.d))}<small>${m.st=='in'?'<span style="color:var(--bad)">● '+esc(m.det||'ao vivo')+'</span>':''}</small></div>
     <div class="teams"><div class="team">${logo(DB.teams[m.h])}${esc(tname(m.h))}</div><div class="team">${logo(DB.teams[m.a])}${esc(tname(m.a))}</div></div>
     ${r?p3(r.H,r.D,r.A):'<div></div>'}
@@ -737,7 +744,10 @@ async function escTab(lid,m,hid,aid,hn,an){
 // ---------- classificação ----------
 let tsort={k:'Pts',d:-1};
 function renderLigas(){
- chips('cLigasT',LG.map(l=>[l.id,l.n]),ST.ligaT,'ligaT');
+ if(!$('selLigaT').options.length)$('selLigaT').innerHTML=ligaOpts(false);$('selLigaT').value=ST.ligaT;
+ document.querySelectorAll('[data-ltab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ltab==ST.ltab));
+ $('lt-tabela').style.display=ST.ltab=='tabela'?'':'none';$('jog').style.display=ST.ltab=='jogadores'?'':'none';
+ if(ST.ltab=='jogadores'){renderJog();return}
  const lid=ST.ligaT,lg=LG.find(l=>l.id==lid);const {T}=model(lid);
  const rows=Object.values(T).map(t=>{const P=t.P||1,C=t.H.C+t.A.C,Cn=t.H.Cn+t.A.Cn,Y=t.H.Y+t.A.Y,Yn=t.H.Yn+t.A.Yn;
   return {id:t.id,n:tname(t.id),P:t.P,Pts:t.Pts,W:t.W,D:t.D,L:t.L,wp:t.W/P,GF:t.GF,GA:t.GA,SG:t.SG,gpj:(t.GF+t.GA)/P,o25:(t.H.o25+t.A.o25)/P,bt:(t.H.btts+t.A.btts)/P,cf:Cn?C/Cn:null,y:Yn?Y/Yn:null,t}});
@@ -750,8 +760,7 @@ function renderLigas(){
 
 // ---------- jogadores ----------
 function renderJog(){
- chips('cLigasJ',LG.map(l=>[l.id,l.n]),ST.ligaJ,'ligaJ');
- const lid=ST.ligaJ;const st=DB.leaders[lid]||[];
+ const lid=ST.ligaT;const st=DB.leaders[lid]||[];
  const num=(l,re)=>{const m=String(l.displayValue||'').match(re);return m?+m[1]:l.value};
  const list=(cat,re,lab)=>{const c=st.find(s=>s.name==cat);if(!c)return '<p class="meta pad">Carregando…</p>';
   return c.leaders.slice(0,10).map((l,i)=>`<div class="rk"><span class="n">${i+1}</span><div><b>${esc(l.athlete?.displayName)}</b><small>${esc(l.athlete?.team?.displayName||'')}${/Matches: (\d+)/.test(l.displayValue)?' · '+RegExp.$1+' jogos':''}</small></div><span class="v">${num(l,re)}<small class="muted">${lab}</small></span></div>`).join('')};
@@ -877,10 +886,10 @@ $('ahist').onclick=e=>{const btn=e.target.closest('[data-hdel]');if(!btn)return;
  HIST=HIST.filter(x=>String(x.id)!=btn.dataset.hdel);lsSafe('hist',HIST);renderApostas()};
 
 // ---------- navegação ----------
-const ROUTES=['hoje','partida','ligas','jogadores','multipla','bilhete','apostas','desempenho'];
-const route=()=>{const h=location.hash.slice(1);return h=='tabela'?'ligas':ROUTES.includes(h)?h:'hoje'};
+const ROUTES=['hoje','partida','ligas','multipla','bilhete','apostas','desempenho'];
+const route=()=>{const h=location.hash.slice(1);if(h=='jogadores'){ST.ltab='jogadores';return 'ligas'}return h=='tabela'?'ligas':ROUTES.includes(h)?h:'hoje'};
 function show(){const r=route();ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x==r));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+r));renderCur();renderSlip();if(r!=show.last)scrollTo(0,0);show.last=r}
-function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida,ligas:renderLigas,jogadores:renderJog,bilhete:renderSlip,apostas:renderApostas,desempenho:renderDesemp})[r]?.()}catch(e){console.error(e)}}
+function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida,ligas:renderLigas,bilhete:renderSlip,apostas:renderApostas,desempenho:renderDesemp})[r]?.()}catch(e){console.error(e)}}
 function renderAll(){const keep=$('pjogo').value;fillPartidaSel();if(keep)$('pjogo').value=keep;renderSlip();renderCur()}
 addEventListener('hashchange',show);
 fillLeagueSel('plg');
@@ -905,6 +914,9 @@ $('casa').onchange=()=>{setCasa();save()};
 $('copiar').onclick=()=>{if(!SLIP.length){$('copiaMsg').textContent='O bilhete está vazio.';return}makePend();copyText(slipText(SLIP,+$('sstake').value||0)).then(()=>{$('copiaMsg').textContent+=' Depois de apostar, confirme em Minhas apostas.'})};
 $('abrir').addEventListener('click',()=>{if(makePend())setTimeout(()=>{location.hash='apostas'},400)});
 $('registrar').onclick=()=>{if(!SLIP.length){$('copiaMsg').textContent='O bilhete está vazio.';return}makePend();location.hash='apostas'};
+$('selLigaT').onchange=()=>{ST.ligaT=$('selLigaT').value;save();renderLigas()};
+$('selLigaH').onchange=()=>{ST.liga=$('selLigaH').value;save();renderHoje()};
+document.querySelectorAll('[data-ltab]').forEach(b=>b.onclick=()=>{ST.ltab=b.dataset.ltab;renderLigas()});
 $('refresh').onclick=()=>loadAll(true);
 document.body.addEventListener('click',e=>{
  const c=e.target.closest('.chip');if(c){ST[c.dataset.k]=c.dataset.v;save();renderCur();return}
