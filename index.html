@@ -785,7 +785,7 @@ let lastMult=[];
 function updCalc(){const a=+$('alvo').value||0,s=+$('stake').value||0;$('ret').textContent=brl(a*s);$('luc').textContent=brl(a*s-s)}
 function gerar(){MULTUSED=true;
  const target=+$('alvo').value,days=+$('mwin').value,fx=$('mfaixa').value.split('-').map(Number);
- const userp=+$('mminp').value;let minp=userp;if(fx.length==2)minp=Math.min(minp,Math.max(.3,1/fx[1]*0.92));
+ const userp=+$('mminp').value;let minp=userp;if(fx.length==2&&1/(userp*1.06)<fx[0]-.005)minp=Math.min(minp,Math.max(.3,1/fx[1]*0.92));
  gerar.note=minp<userp?`Seleções com ${Math.round(userp*100)}% de chance pagam no máximo ~${f2(1/(userp*1.06))}. Para a faixa de odd ${fx.map(f2).join(' a ')}, a chance de cada seleção fica perto de ${Math.round(100/(fx[1]*1.06))}% a ${Math.round(100/(fx[0]*1.06))}%, então usamos essa faixa de chance. Para seleções mais seguras, escolha uma faixa de odd menor.`:'';const cands=[];
  for(const m of upcoming().filter(m=>inWindow(m,days))){const r=markets(m.l,m.h,m.a,m.o);if(!r)continue;
   const all=r.M.filter(x=>x.p>=minp&&x.p<.92&&!NOPICK(x)).map(x=>({m,x,odd:x.bk||+(1/(x.p*1.06)).toFixed(2),est:!x.bk}));
