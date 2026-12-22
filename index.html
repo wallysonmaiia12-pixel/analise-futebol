@@ -327,15 +327,14 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
     <div><span>Valor esperado</span><b class="num" id="sev">–</b></div>
    </div>
    <p class="meta">Valor esperado = chance × retorno − valor apostado. Negativo quer dizer que, na média, essa aposta perde dinheiro.</p>
-   <h3 style="margin:18px 0 10px">Levar para a casa de aposta</h3>
+   <h3 style="margin:18px 0 10px">Copiar e registrar</h3>
    <div class="row">
-    <label class="f">Casa<select id="casa"></select></label>
+    <label class="f" style="flex:1;min-width:180px">Onde você apostou (opcional)<input id="casa" type="text" maxlength="40" placeholder="Ex.: nome da casa"></label>
     <button class="btn sec" id="copiar">Copiar bilhete</button>
-    <a id="abrir" class="btn" href="#" target="_blank" rel="noopener noreferrer">Abrir ↗</a>
    </div>
    <button class="btn sec" id="registrar" style="margin-top:10px;width:100%">Já fiz essa aposta: registrar no meu histórico</button>
    <textarea id="copiaTxt" readonly rows="7" style="display:none" aria-label="Texto do bilhete"></textarea>
-   <p class="meta" id="copiaMsg">Copie o bilhete, abra a casa, entre na sua conta e adicione as seleções da lista. Depois, confirme em Minhas apostas.</p>
+   <p class="meta" id="copiaMsg">Copie o bilhete para conferir as seleções. Se fizer a aposta, registre no histórico e confirme em Minhas apostas.</p>
   </div>
  </div>
 </section>
@@ -929,12 +928,10 @@ function lvGerar(){LV.mult=true;const target=+$('lalvo').value||5,minp=+$('lminp
  <button class="btn sec" id="lcopy">Copiar múltipla</button></div></div>`;
  $('lcopy').onclick=async()=>{const txt=slipText(sel.map(c=>({g:`${tname(c.g.h)} ${c.g.hs} x ${c.g.as} ${tname(c.g.a)} (ao vivo, ${c.g.clk})`,t:c.x.t,odd:c.odd})),s);try{await navigator.clipboard.writeText(txt);$('lcopy').textContent='✓ Copiada'}catch(e){$('lcopy').insertAdjacentHTML('afterend',`<textarea style="display:block;width:100%;height:140px;margin-top:8px" readonly>${esc(txt)}</textarea>`);$('lcopy').textContent='Copie o texto abaixo'}}}
 // ---------- bilhete ----------
-const CASAS=[['Betnacional','https://betnacional.bet.br/'],['Betano','https://www.betano.bet.br/'],['bet365','https://www.bet365.bet.br/'],['Superbet','https://superbet.bet.br/'],['Sportingbet','https://www.sportingbet.bet.br/'],['EstrelaBet','https://www.estrelabet.bet.br/'],['KTO','https://kto.bet.br/']];
 let SLIP=ls.get('slip')||[];
 function slipText(items,stake){const o=items.reduce((a,x)=>a*x.odd,1);
  return items.map((x,i)=>`${i+1}. ${x.g}${x.d?' ('+fmtD(x.d)+')':''}\n   ${x.t} · odd ${f2(x.odd)}`).join('\n')+`\nOdd total: ${f2(o)}`+(stake?` · Valor: ${brl(stake)} · Retorno: ${brl(o*stake)}`:'')}
-async function copyText(txt){const ta=$('copiaTxt');try{await navigator.clipboard.writeText(txt);$('copiaMsg').textContent='Bilhete copiado. Agora abra a casa, entre na sua conta e adicione as seleções.';ta.style.display='none';return true}catch(e){ta.value=txt;ta.style.display='block';ta.focus();ta.select();$('copiaMsg').textContent='Não deu para copiar automaticamente. O texto está selecionado acima: use Ctrl+C (ou segure e copie no celular).';return false}}
-function setCasa(){const c=CASAS.find(x=>x[0]==$('casa').value)||CASAS[0];$('abrir').href=c[1];$('abrir').textContent='Abrir '+c[0]+' ↗'}
+async function copyText(txt){const ta=$('copiaTxt');try{await navigator.clipboard.writeText(txt);$('copiaMsg').textContent='Bilhete copiado.';ta.style.display='none';return true}catch(e){ta.value=txt;ta.style.display='block';ta.focus();ta.select();$('copiaMsg').textContent='Não deu para copiar automaticamente. O texto está selecionado acima: use Ctrl+C (ou segure e copie no celular).';return false}}
 function addSlip(mid,t,odd){const m=DB.matches.get(mid);if(!m)return;const r=markets(m.l,m.h,m.a,m.o);const x=r?.M.find(y=>y.t==t);if(!x)return;
  SLIP=SLIP.filter(s=>s.mid!=mid);SLIP.push({mid,t,k:x.k,p:x.p,odd:+(odd||x.bk||1/(x.p*1.06)).toFixed(2),g:tname(m.h)+' x '+tname(m.a),d:m.d});ls.set('slip',SLIP);renderSlip()}
 function renderSlip(){
@@ -987,14 +984,14 @@ function betRes(b){const rs=b.sel.map(selRes);const o=b.sel.reduce((a,x)=>a*x.od
  return {st:'pend',rs,o,pay:null}}
 function renderApostas(){
  const n=SLIP.length;
- $('apend').innerHTML=PEND?`<div class="card pad pend"><h2 style="margin-bottom:4px">Você realizou esta aposta na ${esc(PEND.casa)}?</h2>
+ $('apend').innerHTML=PEND?`<div class="card pad pend"><h2 style="margin-bottom:4px">Você realizou esta aposta${PEND.casa?' na '+esc(PEND.casa):''}?</h2>
   <p class="meta" style="margin-top:0">${PEND.sel.length} ${PEND.sel.length>1?'seleções':'seleção'} · odd total ${f2(PEND.sel.reduce((a,x)=>a*x.odd,1))}</p>
   ${PEND.sel.map(x=>`<div class="bs" style="padding-left:0"><span class="ic">•</span><div><b style="font-weight:600">${esc(x.t)}</b><small class="meta" style="display:block">${esc(x.g)}</small></div><b class="num">${f2(x.odd)}</b></div>`).join('')}
   <div class="row" style="margin-top:12px;align-items:end"><label class="f">Valor apostado (R$)<input id="pstake" type="number" min="0" step="1" value="${PEND.stake}"></label>
   <button class="btn" id="psim">Sim, apostei</button><button class="btn sec" id="pnao">Não apostei</button></div></div>`:'';
  if(PEND){$('psim').onclick=()=>{HIST.unshift({id:Date.now(),ts:PEND.ts,casa:PEND.casa,stake:+$('pstake').value||0,sel:PEND.sel});PEND=null;lsSafe('hist',HIST);localStorage.removeItem('pend');SLIP=[];ls.set('slip',SLIP);renderSlip();renderApostas()};
   $('pnao').onclick=()=>{PEND=null;localStorage.removeItem('pend');renderApostas()}}
- if(!HIST.length){$('ahist').innerHTML=`<div class="card empty">Nenhuma aposta registrada ainda.<br>Monte o bilhete, toque em “Abrir casa” ou “Já fiz essa aposta” e confirme aqui.</div>`;return}
+ if(!HIST.length){$('ahist').innerHTML=`<div class="card empty">Nenhuma aposta registrada ainda.<br>Monte o bilhete, toque em “Já fiz essa aposta” e confirme aqui.</div>`;return}
  const R=HIST.map(b=>({b,...betRes(b)}));const done=R.filter(x=>x.st!='pend');
  const W=done.filter(x=>x.st=='win').length,L=done.length-W,P=R.length-done.length;
  const st=done.reduce((a,x)=>a+x.b.stake,0),pay=done.reduce((a,x)=>a+x.pay,0);
@@ -1005,7 +1002,7 @@ function renderApostas(){
   <div><span>Seleções que acertaram</span><b class="num">${pct(sn?sw/sn:null)}</b><span>${sw} de ${sn} · o site previa ${pct(sn?sp/sn:null)}</span></div>
   <div><span>Resultado</span><b class="num" style="color:${pay-st>=0?'var(--acc)':'var(--bad)'}">${done.length?brl(pay-st):'–'}</b><span>${done.length?`apostou ${brl(st)} · voltou ${brl(pay)}`:'aguardando jogos'}</span></div>
   <div><span>Retorno sobre o apostado</span><b class="num">${st?((pay-st)/st*100).toFixed(1).replace('.',',')+'%':'–'}</b><span>só bilhetes encerrados</span></div></div>
- ${R.map(({b,st,rs,o,pay})=>`<div class="card bet"><div class="bh"><div><b>${esc(new Date(b.ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}))} · ${esc(b.casa)}</b><small class="meta" style="display:block">${b.sel.length} ${b.sel.length>1?'seleções':'seleção'} · odd ${f2(o)} · ${brl(b.stake)}</small></div>
+ ${R.map(({b,st,rs,o,pay})=>`<div class="card bet"><div class="bh"><div><b>${esc(new Date(b.ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}))}${b.casa?' · '+esc(b.casa):''}</b><small class="meta" style="display:block">${b.sel.length} ${b.sel.length>1?'seleções':'seleção'} · odd ${f2(o)} · ${brl(b.stake)}</small></div>
   <div class="row">${st=='win'?`<span class="tag hi">Ganhou ${brl(pay)}</span>`:st=='loss'?'<span class="tag bad">Perdeu</span>':'<span class="tag">Aguardando</span>'}<button class="x" data-hdel="${b.id}" aria-label="Apagar do histórico" title="Apagar do histórico">×</button></div></div>
   ${b.sel.map((x,i)=>{const r=rs[i];return `<div class="bs"><span class="ic ${r.st}">${{win:'✓',loss:'✕',pend:'…',void:'=',nd:'?'}[r.st]}</span><div><b style="font-weight:600">${esc(x.t)}</b><small class="meta" style="display:block">${esc(x.g)}${r.m&&r.m.done?` · ${r.m.hs}-${r.m.as}`:` · ${esc(fmtD(x.d))}`}${r.st=='void'?' · anulada (empate)':r.st=='nd'?' · sem dados para conferir':''}</small></div><b class="num">${f2(x.odd)}</b></div>`}).join('')}</div>`).join('')}
  <p class="meta">O histórico fica salvo neste aparelho e navegador. Resultados passados não garantem resultados futuros.</p>`}
@@ -1038,10 +1035,9 @@ $('sstake').oninput=()=>{save();calcSlip()};
 $('slip').oninput=e=>{const i=e.target.dataset.i;if(i!=null){SLIP[i].odd=+e.target.value||1;ls.set('slip',SLIP);calcSlip()}};
 $('slip').onclick=e=>{const i=e.target.dataset.del;if(i!=null){SLIP.splice(i,1);ls.set('slip',SLIP);renderSlip()}};
 $('limpar').onclick=()=>{SLIP=[];ls.set('slip',SLIP);renderSlip()};
-$('casa').innerHTML=CASAS.map(c=>`<option>${esc(c[0])}</option>`).join('');if(PREF.casa)$('casa').value=PREF.casa;setCasa();
-$('casa').onchange=()=>{setCasa();save()};
+if(PREF.casa&&!/^(Betnacional|Betano|bet365|Superbet|Sportingbet|EstrelaBet|KTO)$/.test(PREF.casa))$('casa').value=PREF.casa;
+$('casa').onchange=save;
 $('copiar').onclick=()=>{if(!SLIP.length){$('copiaMsg').textContent='O bilhete está vazio.';return}makePend();copyText(slipText(SLIP,+$('sstake').value||0)).then(()=>{$('copiaMsg').textContent+=' Depois de apostar, confirme em Minhas apostas.'})};
-$('abrir').addEventListener('click',()=>{if(makePend())setTimeout(()=>{location.hash='apostas'},400)});
 $('registrar').onclick=()=>{if(!SLIP.length){$('copiaMsg').textContent='O bilhete está vazio.';return}makePend();location.hash='apostas'};
 $('selLigaT').onchange=()=>{ST.ligaT=$('selLigaT').value;save();renderLigas()};
 $('selLigaH').onchange=()=>{ST.liga=$('selLigaH').value;save();renderHoje()};
