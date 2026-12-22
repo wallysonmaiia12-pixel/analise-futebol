@@ -166,6 +166,13 @@ tbody tr:hover{background:var(--card2)}
 .outs>div{background:var(--card2);border-radius:12px;padding:14px}
 .outs span{font-size:12px;color:var(--mute);font-weight:600;display:block}
 .outs .num{font-size:clamp(22px,3vw,30px);white-space:nowrap}
+.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5484d;margin-right:4px;vertical-align:middle;animation:lpulse 1.4s infinite}
+@keyframes lpulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.lvg{margin-bottom:12px}.lvh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:14px}
+.lvh .t{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}.lvh .t.r{justify-content:flex-end;text-align:right}
+.lvh .sc{font:800 26px "Inter Tight";text-align:center;white-space:nowrap}.lvh .sc small{display:block;font:700 12px Inter;color:#e5484d}
+.lvs{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 10px;padding:0 14px 12px;font-size:13px}.lvs span:nth-child(3n+1){text-align:right;font-weight:700}.lvs span:nth-child(3n+2){color:var(--mute);text-align:center}.lvs span:nth-child(3n){font-weight:700}
+.lvb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
 .sel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
 .sel b{font-weight:600}.sel small{color:var(--mute);font-size:12px;display:block}
 .sel .o{font:800 18px "Inter Tight";text-align:right}
@@ -219,7 +226,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
  <div class="wrap bar1">
   <a class="brand" href="#hoje"><i><svg viewBox="0 0 24 24"><path d="M4 17l5-6 4 3 7-9" stroke="#0b0e13" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span id="brandName">Análise de Futebol</span></a>
   <nav class="tabs" id="nav">
-   <a href="#hoje">Jogos e dicas</a><a href="#ligas">Classificação</a><a href="#multipla">Montar múltipla</a><a href="#bilhete">Bilhete <span id="nslip"></span></a><a href="#apostas">Minhas apostas</a><a href="#desempenho">Desempenho</a>
+   <a href="#hoje">Jogos e dicas</a><a href="#aovivo"><span class="ldot"></span>Ao vivo <span id="nlive"></span></a><a href="#ligas">Classificação</a><a href="#multipla">Montar múltipla</a><a href="#bilhete">Bilhete <span id="nslip"></span></a><a href="#apostas">Minhas apostas</a><a href="#desempenho">Desempenho</a>
   </nav>
   <div class="sync" id="sync"><b></b><span id="status">Carregando…</span></div>
  </div>
@@ -273,6 +280,21 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
  <div class="g2" id="jog" style="display:none"></div>
 </section>
 
+<section class="view" id="v-aovivo">
+ <div class="card pad">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0"><span class="ldot"></span> Jogos ao vivo</h2><span class="meta" id="lvstat">Carregando…</span></div>
+  <p class="meta" style="margin:6px 0 14px">As chances são recalculadas a cada minuto com o placar, o minuto, o tempo que falta, a força dos times antes do jogo e o que está acontecendo em campo (finalizações, escanteios, cartões e expulsões). As odds são estimadas com 7% de margem da casa: ao vivo a odd muda a todo momento, então confira na casa antes de apostar.</p>
+  <h3 style="margin:0 0 8px">Montar múltipla ao vivo</h3>
+  <div class="calc">
+   <label class="f">Odd desejada<input id="lalvo" type="number" min="1.2" step="0.1" value="5" inputmode="decimal"></label>
+   <label class="f">Valor (R$)<input id="lstake" type="number" min="1" step="1" value="10" inputmode="decimal"></label>
+   <label class="f">Chance mínima por seleção<select id="lminp"><option value=".6">60%</option><option value=".65">65%</option><option value=".7" selected>70%</option><option value=".75">75%</option><option value=".8">80%</option></select></label>
+   <button class="btn" id="lgerar">Montar múltipla ao vivo</button>
+  </div>
+  <div id="lmult" style="margin-top:12px"></div>
+ </div>
+ <div id="lvlist" style="margin-top:14px"></div>
+</section>
 <section class="view" id="v-multipla">
  <div class="card pad">
   <h2 style="margin-bottom:4px">Quero uma aposta de…</h2>
@@ -333,7 +355,7 @@ textarea{width:100%;font:13px/1.45 Inter,sans-serif;border-radius:10px;border:1p
 <div class="notice"><b>Jogue com responsabilidade.</b> As probabilidades são estimativas de um modelo estatístico (Poisson com força de ataque e defesa em casa e fora, misturado com as odds do mercado quando existem). Nenhuma aposta é garantida: favoritos perdem com frequência e as casas embutem uma margem nas odds, por isso a maioria dos apostadores perde dinheiro no longo prazo. Aposte só o que pode perder. Proibido para menores de 18 anos.</div>
 </main>
 <a class="btn fab" id="fab" href="#bilhete">Bilhete <span id="fabn"></span></a>
-<footer><div class="wrap row"><span class="row"><span class="age">18+</span> Conteúdo informativo. Dados: ESPN · odds de mercado: DraftKings. · versão 21/12 · 15 ligas</span><button class="btn sec sm" id="refresh">Atualizar dados</button></div></footer>
+<footer><div class="wrap row"><span class="row"><span class="age">18+</span> Conteúdo informativo. Dados: ESPN · odds de mercado: DraftKings. · versão 22/12 · 15 ligas + ao vivo</span><button class="btn sec sm" id="refresh">Atualizar dados</button></div></footer>
 
 <script>
 {
@@ -806,6 +828,106 @@ function renderMult(ok){
  $('tobil').onclick=()=>{sel.forEach(c=>addSlip(c.m.id,c.x.t,c.odd));location.hash='bilhete'};
  $('mcopy').onclick=()=>{copyText(slipText(sel.map(c=>({g:tname(c.m.h)+' x '+tname(c.m.a),d:c.m.d,t:c.x.t,odd:c.odd})),s)).then(ok=>{$('mcopy').textContent=ok?'✓ Copiada':'Envie ao bilhete para copiar'})}}
 
+// ---------- ao vivo ----------
+const LV={ev:[],t:0,timer:null,busy:false,open:new Set(),mult:null};
+const LVM=1.07;const lodd=p=>Math.max(1.01,+(1/(p*LVM)).toFixed(2));
+function lvLeague(h,a){for(const l of LG){const T=model(l.id).T;if(T[h]&&T[a])return l.id}return null}
+function lvParse(e){const c=e.competitions?.[0];if(!c)return null;const s=e.status||{},ty=s.type||{};
+ if(ty.state!='in')return null;const per=s.period||1;if(per>2)return {skip:'prorrogação ou pênaltis',e};
+ const H=c.competitors.find(x=>x.homeAway=='home'),A=c.competitors.find(x=>x.homeAway=='away');if(!H||!A)return null;
+ const st=x=>Object.fromEntries((x.statistics||[]).map(z=>[z.name,parseFloat(z.displayValue)]));const sh=st(H),sa=st(A);
+ for(const x of [H,A]){const t=x.team;if(!DB.teams[t.id])DB.teams[t.id]={id:t.id,n:t.displayName,s:t.shortDisplayName||t.displayName,ab:t.abbreviation,lg:t.logo}}
+ const ht=/HALFTIME/.test(ty.name||'');let min=Math.floor((s.clock||0)/60);if(ht)min=45;
+ const g={id:e.id,h:H.team.id,a:A.team.id,hs:+H.score||0,as:+A.score||0,per,ht,min,clk:ht?'Intervalo':(ty.shortDetail||s.displayClock||min+"'"),
+  hc:sh.wonCorners||0,ac:sa.wonCorners||0,hsh:sh.totalShots||0,ash:sa.totalShots||0,hst:sh.shotsOnTarget||0,ast:sa.shotsOnTarget||0,hpos:sh.possessionPct,apos:sa.possessionPct,hy:0,ay:0,hr:0,ar:0};
+ for(const d of c.details||[]){const side=d.team?.id==H.team.id?'h':'a';  if(d.yellowCard&&!d.redCard)g[side+'y']++;if(d.redCard)g[side+'r']++}
+ const o=(c.odds||[])[0],ml=o?.moneyline||{};
+ g.pre=parseOdds(c);g.cur=ml.home?.current?{h:am(ml.home.current.odds),d:am(ml.draw?.current?.odds),a:am(ml.away.current.odds)}:null;
+ g.lid=lvLeague(g.h,g.a);g.comp=g.lid?LN[g.lid]:(String(e.season?.slug||'').replace(/^\d{4}(-\d{2})?-/,'').replace(/-/g,' ').replace(/\b\w/g,x=>x.toUpperCase())||'Outra competição');
+ return g}
+const LGEN={h1:.44,y1:.4,hc:5.2,ac:4.4,hy:2,ay:2.2,cVar:12,cMean:9.6,yVar:6,yMean:4.2};
+function lvModel(g){
+ let E=null,L=LGEN,base='';
+ if(g.lid){const r=markets(g.lid,g.h,g.a,g.pre);if(r){E=r.E;L=r.E.L;base='stats'}}
+ if(!E){const fm=fitMarket(g.pre);if(!fm)return null;E={lh:fm.lh,la:fm.la,ch:L.hc,ca:L.ac,yh:L.hy,ya:L.ay};base='odds'}
+ const m=g.min,h1=L.h1||.44,y1=L.y1||.4;
+ const remF=sh=>g.ht?1-sh:g.per==1?sh*Math.max(0,47-m)/47+(1-sh):Math.max(.004,(1-sh)*Math.max(0,95-m)/50);
+ const rg=remF(h1),ry=remF(y1),rc=g.ht?.5:g.per==1?Math.max(0,47-m)/97+.515:Math.max(.004,(95-m)/97);
+ const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+ // ritmo do jogo: finalizações viram "gols esperados" e são comparadas com o esperado antes do jogo
+ const xg=(sh,st)=>.07*Math.max(0,sh-st)+.28*st;const el=1-rg;
+ let ah=cl((xg(g.hsh,g.hst)+1)/(E.lh*el+1),.6,1.6),aa=cl((xg(g.ash,g.ast)+1)/(E.la*el+1),.6,1.6);
+ if(g.per==2||g.ht){if(g.hs>g.as){ah*=.9;aa*=1.12}else if(g.as>g.hs){aa*=.9;ah*=1.12}}
+ const rd=g.ar-g.hr;if(rd){ah*=Math.pow(1.25,rd);aa*=Math.pow(.75,rd)}
+ const lh=E.lh*rg*ah,la=E.la*rg*aa;
+ const elc=1-rc,ech=cl((g.hc+3)/(E.ch*elc+3),.6,1.6),eca=cl((g.ac+3)/(E.ca*elc+3),.6,1.6);
+ let cth=ech,cta=eca;if(g.hs<g.as)cth*=1.15;if(g.as<g.hs)cta*=1.15;
+ const ch=E.ch*rc*cth,ca=E.ca*rc*cta;
+ const ely=1-ry,yc=g.hy+g.ay+g.hr+g.ar,ey=cl((yc+2)/((E.yh+E.ya)*ely+2),.7,1.4),ym=(E.yh+E.ya)*ry*ey;
+ // distribuições do que ainda falta acontecer
+ const N=10,ph=Array.from({length:N},(_,k)=>pois(k,lh)),pa=Array.from({length:N},(_,k)=>pois(k,la));
+ let H=0,D=0,A=0;const tot=Array(2*N).fill(0);
+ ph.forEach((p,i)=>pa.forEach((q,j)=>{const x=g.hs+i,y=g.as+j,w=p*q;if(x>y)H+=w;else if(x<y)A+=w;else D+=w;tot[i+j]+=w}));
+ const cd=nb(ch+ca,(ch+ca)*Math.max(1.05,(L.cVar||12)/(L.cMean||9.6))),yd=nb(ym,ym*Math.max(1.05,(L.yVar||6)/(L.yMean||4.2)));
+ const hn=DB.teams[g.h]?.s||'Mandante',an=DB.teams[g.a]?.s||'Visitante',tg=g.hs+g.as,cc=g.hc+g.ac;
+ const M=[];const add=(grp,k,t,p)=>{if(p>.02&&p<.975)M.push({grp,k,t,p})};
+ add('Resultado final','H',hn+' vence o jogo',H);add('Resultado final','D','Jogo termina empatado',D);add('Resultado final','A',an+' vence o jogo',A);
+ add('Resultado final','1X',hn+' vence ou empata o jogo',H+D);add('Resultado final','X2',an+' vence ou empata o jogo',A+D);add('Resultado final','12',hn+' ou '+an+' vence o jogo (qualquer um, menos empate)',H+A);
+ const p0=Math.exp(-(lh+la));
+ add('Próximo gol','NH',hn+' marca o próximo gol',(1-p0)*lh/(lh+la||1));add('Próximo gol','NA',an+' marca o próximo gol',(1-p0)*la/(lh+la||1));
+ add('Gols do time','SH',`${hn} marca o ${g.hs+1}º gol dele no jogo (mais um gol até o fim)`,1-Math.exp(-lh));
+ add('Gols do time','SA',`${an} marca o ${g.as+1}º gol dele no jogo (mais um gol até o fim)`,1-Math.exp(-la));
+ for(let i=0;i<3;i++){const l=tg+i+.5,o=over(tot,i+.5);add('Gols','O'+l,`Mais de ${L$(l)} gols no jogo (somando os dois times; agora tem ${tg})`,o);add('Gols','U'+l,`Menos de ${L$(l)} gols no jogo (somando os dois times; agora tem ${tg})`,1-o)}
+ if(g.per==1&&!g.ht&&m<44){const l1=(E.lh+E.la)*h1*Math.max(0,47-m)/47*((ah+aa)/2);add('1º tempo','HTN','Sai mais um gol ainda no 1º tempo (qualquer time)',1-Math.exp(-l1))}
+ for(let i=0;i<6;i++){const l=cc+i+.5,o=over(cd,i+.5);add('Escanteios','CO'+l,`Mais de ${L$(l)} escanteios no jogo (somando os dois times; agora tem ${cc})`,o);add('Escanteios','CU'+l,`Menos de ${L$(l)} escanteios no jogo (somando os dois times; agora tem ${cc})`,1-o)}
+ {const dh=Array.from({length:20},(_,k)=>pois(k,ch)),da=Array.from({length:20},(_,k)=>pois(k,ca));let w=0,lo=0;dh.forEach((p,i)=>da.forEach((q,j)=>{if(g.hc+i>g.ac+j)w+=p*q;else if(g.hc+i<g.ac+j)lo+=p*q}));
+  add('Escanteios','CH',hn+' tem mais escanteios que o adversário no jogo',w);add('Escanteios','CA',an+' tem mais escanteios que o adversário no jogo',lo)}
+ for(let i=0;i<5;i++){const l=yc+i+.5,o=over(yd,i+.5);add('Cartões','YO'+l,`Mais de ${L$(l)} cartões no jogo (somando os dois times; agora tem ${yc})`,o);add('Cartões','YU'+l,`Menos de ${L$(l)} cartões no jogo (somando os dois times; agora tem ${yc})`,1-o)}
+ return {M,H,D,A,lh,la,base,hn,an}}
+async function lvLoad(force){if(LV.busy)return;if(!force&&Date.now()-LV.t<50e3){renderAoVivo();return}LV.busy=true;
+ const j=await getJSON(API+'all/scoreboard');LV.busy=false;
+ if(!j){$('lvstat').textContent='Não foi possível buscar os jogos ao vivo agora. Tentando de novo em 1 minuto.';return}
+ LV.t=Date.now();LV.ev=(j.events||[]).map(lvParse).filter(Boolean);
+ const n=LV.ev.filter(g=>!g.skip).length;$('nlive').textContent=n?`(${n})`:'';renderAoVivo();if(LV.mult)lvGerar()}
+function lvTick(){clearInterval(LV.timer);LV.timer=setInterval(()=>{if(route()=='aovivo'&&!document.hidden)lvLoad()},60e3)}
+function renderAoVivo(){
+ const gs=LV.ev.filter(g=>!g.skip),sk=LV.ev.filter(g=>g.skip);
+ $('lvstat').textContent=LV.t?`${gs.length} jogo${gs.length==1?'':'s'} ao vivo · atualizado às ${hhmm(LV.t)} · atualiza sozinho a cada minuto`:'Carregando…';
+ if(!gs.length){$('lvlist').innerHTML=`<div class="card empty">Nenhum jogo ao vivo agora nas competições que a ESPN acompanha. Esta aba se atualiza sozinha a cada minuto.${sk.length?`<br>${sk.length} jogo(s) em prorrogação ou pênaltis ficaram de fora.`:''}</div>`;return}
+ gs.sort((a,b)=>(!a.lid)-(!b.lid)||(COMP.has(a.lid))-(COMP.has(b.lid))||b.min-a.min);
+ $('lvlist').innerHTML=gs.map(g=>{const r=lvModel(g);const th=DB.teams[g.h],ta=DB.teams[g.a];
+  const stat=(l,x,y)=>`<span>${x??'–'}</span><span>${l}</span><span>${y??'–'}</span>`;
+  const late=g.per==2&&g.min>=85;
+  const top=r?r.M.filter(x=>!NOPICK(x)&&x.p>=.55&&lodd(x.p)>=1.25).sort((a,b)=>b.p-a.p).slice(0,3):[];
+  const op=LV.open.has(g.id);
+  return `<div class="card lvg"><div class="pad" style="padding-bottom:0"><div class="row" style="justify-content:space-between"><span class="meta"><b>${esc(g.comp)}</b> ${g.lid?compTag(g.lid):'<span class="tag" title="Sem histórico dos times no site: a análise usa as odds de antes do jogo e médias gerais.">análise pelas odds</span>'}</span>${late?'<span class="tag md">Faltam menos de 5 min: fora da múltipla</span>':''}</div></div>
+   <div class="lvh"><div class="t">${logo(th)}<span>${esc(th?.s)}</span></div><div class="sc">${g.hs} - ${g.as}<small><span class="ldot"></span>${esc(g.clk)}</small></div><div class="t r"><span>${esc(ta?.s)}</span>${logo(ta)}</div></div>
+   ${r?`<div style="padding:0 14px 10px">${p3(r.H,r.D,r.A)}</div>`:''}
+   <div class="lvs">${stat('Posse de bola',g.hpos!=null?Math.round(g.hpos)+'%':null,g.apos!=null?Math.round(g.apos)+'%':null)}${stat('Finalizações (no gol)',`${g.hsh} (${g.hst})`,`${g.ash} (${g.ast})`)}${stat('Escanteios',g.hc,g.ac)}${stat('Cartões amarelos',g.hy,g.ay)}${g.hr||g.ar?stat('Expulsões',g.hr,g.ar):''}</div>
+   ${g.cur?.h?`<div class="meta" style="padding:0 14px 10px;font-size:12px">DraftKings agora (pode estar atrasada): ${esc(th?.s)} ${f2(g.cur.h)} · empate ${f2(g.cur.d)} · ${esc(ta?.s)} ${f2(g.cur.a)}</div>`:''}
+   ${r?`${top.length?`<div style="border-top:1px solid var(--line)">${top.map(x=>`<div class="sel"><div><b>${esc(x.t)}</b><small>${esc(x.grp)} · chance ${pct(x.p)}</small></div><div class="o">${f2(lodd(x.p))}<small class="meta" style="display:block;font:500 11px Inter">estimada</small></div></div>`).join('')}</div>`:''}
+   <div class="lvb"><span class="meta" style="font-size:12px">${r.base=='stats'?'Análise: histórico dos times + jogo ao vivo':'Análise: odds de antes do jogo + jogo ao vivo'}</span><button class="btn sec" data-lvopen="${esc(g.id)}">${op?'Esconder mercados':'Ver todos os mercados'}</button></div>
+   ${op?`<div><div class="mkrow h"><span>Mercado</span><span>Chance</span><span>Odd estimada</span><span class="bk"></span><span></span></div>${[...new Set(r.M.map(x=>x.grp))].map(gp=>`<div class="mkg">${esc(gp)}</div>${r.M.filter(x=>x.grp==gp).map(x=>`<div class="mkrow"><span>${esc(x.t)}</span><span>${pct(x.p)}</span><span>${f2(lodd(x.p))}</span><span class="bk"></span><span></span></div>`).join('')}`).join('')}</div>`:''}`
+   :'<div class="lvb meta">Sem odds de antes do jogo nem histórico dos times: não dá para calcular este jogo.</div>'}</div>`}).join('')+(sk.length?`<p class="meta">${sk.length} jogo(s) em prorrogação ou pênaltis ficaram de fora.</p>`:'');
+ $('lvlist').querySelectorAll('[data-lvopen]').forEach(b=>b.onclick=()=>{const id=b.dataset.lvopen;LV.open.has(id)?LV.open.delete(id):LV.open.add(id);renderAoVivo()})}
+function lvGerar(){LV.mult=true;const target=+$('lalvo').value||5,minp=+$('lminp').value,s=+$('lstake').value||0;
+ const ef=o=>-Math.log(o.x.p)/Math.log(o.odd);const cands=[];
+ for(const g of LV.ev){if(g.skip||(g.per==2&&g.min>=85))continue;const r=lvModel(g);if(!r)continue;
+  const all=r.M.filter(x=>x.p>=minp&&x.p<.95&&!NOPICK(x)).map(x=>({g,x,odd:lodd(x.p)}));
+  let opts=all.filter(o=>o.odd>=1.3);if(!opts.length)opts=all.filter(o=>o.odd>=1.15);if(!opts.length)continue;
+  opts.sort((a,b)=>ef(a)-ef(b));cands.push(opts[0])}
+ cands.sort((a,b)=>(!a.g.lid)-(!b.g.lid)||ef(a)-ef(b));
+ const sel=[];let o=1;for(const c of cands){if(o>=target)break;sel.push(c);o*=c.odd}
+ for(let i=sel.length-1;i>=0;i--){const t=o/sel[i].odd;if(t>=target){o=t;sel.splice(i,1)}}
+ LV.sel=sel;
+ if(!LV.t){$('lmult').innerHTML='<div class="card empty">Carregando os jogos ao vivo…</div>';return}
+ if(!sel.length){$('lmult').innerHTML='<div class="card empty">Nenhum jogo ao vivo tem seleções com essa chance mínima agora. Reduza a chance mínima ou tente daqui a alguns minutos.</div>';return}
+ const ok=o>=target-.001;
+ $('lmult').innerHTML=`<div class="card"><div class="ch"><h3>${sel.length} seleções · odd total ${f2(o)}</h3>${ok?'':'<span class="tag md">não chegou na odd desejada</span>'}</div>
+ ${sel.map(c=>`<div class="sel"><div><b>${esc(c.x.t)}</b><small>${esc(tname(c.g.h))} ${c.g.hs} x ${c.g.as} ${esc(tname(c.g.a))} · ${esc(c.g.clk)} · ${esc(c.g.comp)} · chance ${pct(c.x.p)}</small></div><div class="o">${f2(c.odd)}<small class="meta" style="display:block;font:500 11px Inter">estimada</small></div></div>`).join('')}
+ <div class="pad"><p class="meta" style="margin-top:0">${ok?'':`Agora só há ${sel.length} jogo(s) ao vivo com seleções boas o bastante para essa chance mínima. `}Retorno se acertar: <b>${brl(o*s)}</b>. Ao vivo a odd muda a todo momento: confira cada odd na casa antes de confirmar. A múltipla se refaz sozinha a cada minuto enquanto esta aba estiver aberta.</p>
+ <button class="btn sec" id="lcopy">Copiar múltipla</button></div></div>`;
+ $('lcopy').onclick=async()=>{const txt=slipText(sel.map(c=>({g:`${tname(c.g.h)} ${c.g.hs} x ${c.g.as} ${tname(c.g.a)} (ao vivo, ${c.g.clk})`,t:c.x.t,odd:c.odd})),s);try{await navigator.clipboard.writeText(txt);$('lcopy').textContent='✓ Copiada'}catch(e){$('lcopy').insertAdjacentHTML('afterend',`<textarea style="display:block;width:100%;height:140px;margin-top:8px" readonly>${esc(txt)}</textarea>`);$('lcopy').textContent='Copie o texto abaixo'}}}
 // ---------- bilhete ----------
 const CASAS=[['Betnacional','https://betnacional.bet.br/'],['Betano','https://www.betano.bet.br/'],['bet365','https://www.bet365.bet.br/'],['Superbet','https://superbet.bet.br/'],['Sportingbet','https://www.sportingbet.bet.br/'],['EstrelaBet','https://www.estrelabet.bet.br/'],['KTO','https://kto.bet.br/']];
 let SLIP=ls.get('slip')||[];
@@ -892,10 +1014,10 @@ $('ahist').onclick=e=>{const btn=e.target.closest('[data-hdel]');if(!btn)return;
  HIST=HIST.filter(x=>String(x.id)!=btn.dataset.hdel);lsSafe('hist',HIST);renderApostas()};
 
 // ---------- navegação ----------
-const ROUTES=['hoje','partida','ligas','multipla','bilhete','apostas','desempenho'];
+const ROUTES=['aovivo','hoje','partida','ligas','multipla','bilhete','apostas','desempenho'];
 const route=()=>{const h=location.hash.slice(1);if(h=='jogadores'){ST.ltab='jogadores';return 'ligas'}return h=='tabela'?'ligas':ROUTES.includes(h)?h:'hoje'};
 function show(){const r=route();ROUTES.forEach(x=>$('v-'+x).classList.toggle('on',x==r));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+(r=='partida'?'hoje':r)));renderCur();renderSlip();if(r=='hoje'&&show.last=='partida'&&show.y!=null)setTimeout(()=>scrollTo(0,show.y),0);else if(r!=show.last)scrollTo(0,0);show.last=r}
-function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida,ligas:renderLigas,bilhete:renderSlip,apostas:renderApostas,desempenho:renderDesemp})[r]?.()}catch(e){console.error(e)}}
+function renderCur(){const r=route();try{({hoje:renderHoje,partida:renderPartida,ligas:renderLigas,bilhete:renderSlip,apostas:renderApostas,desempenho:renderDesemp,aovivo:()=>lvLoad()})[r]?.()}catch(e){console.error(e)}}
 function renderAll(){const keep=$('pjogo').value;fillPartidaSel();if(keep)$('pjogo').value=keep;renderSlip();renderCur()}
 addEventListener('hashchange',show);
 fillLeagueSel('plg');
@@ -911,6 +1033,7 @@ $('ttab').onclick=e=>{const k=e.target.closest('th')?.dataset.sort;if(!k||k=='f'
 ['alvo','stake'].forEach(i=>$(i).oninput=()=>{save();updCalc();if(lastMult.length)renderMult(true)});
 ['mwin','mminp','mfaixa'].forEach(i=>$(i).onchange=save);
 $('gerar').onclick=gerar;
+$('lgerar').onclick=lvGerar;lvTick();setTimeout(()=>lvLoad(true),4000);
 $('sstake').oninput=()=>{save();calcSlip()};
 $('slip').oninput=e=>{const i=e.target.dataset.i;if(i!=null){SLIP[i].odd=+e.target.value||1;ls.set('slip',SLIP);calcSlip()}};
 $('slip').onclick=e=>{const i=e.target.dataset.del;if(i!=null){SLIP.splice(i,1);ls.set('slip',SLIP);renderSlip()}};
