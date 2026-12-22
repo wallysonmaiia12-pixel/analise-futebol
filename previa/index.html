@@ -830,7 +830,7 @@ function renderMult(ok){
 
 // ---------- ao vivo ----------
 const LV={ev:[],t:0,timer:null,busy:false,open:new Set(),mult:null};
-const LVM=1.07;const lodd=p=>+(1/(p*LVM)).toFixed(2);
+const LVM=1.07;const lodd=p=>Math.max(1.01,+(1/(p*LVM)).toFixed(2));
 function lvLeague(h,a){for(const l of LG){const T=model(l.id).T;if(T[h]&&T[a])return l.id}return null}
 function lvParse(e){const c=e.competitions?.[0];if(!c)return null;const s=e.status||{},ty=s.type||{};
  if(ty.state!='in')return null;const per=s.period||1;if(per>2)return {skip:'prorrogação ou pênaltis',e};
@@ -863,7 +863,7 @@ function lvModel(g){
  const elc=1-rc,ech=cl((g.hc+3)/(E.ch*elc+3),.6,1.6),eca=cl((g.ac+3)/(E.ca*elc+3),.6,1.6);
  let cth=ech,cta=eca;if(g.hs<g.as)cth*=1.15;if(g.as<g.hs)cta*=1.15;
  const ch=E.ch*rc*cth,ca=E.ca*rc*cta;
- const ely=1-ry,yc=g.hy+g.ay+g.hr+g.ar,ey=cl((yc+2)/((E.yh+E.ya)*ely+2),.6,1.6),ym=(E.yh+E.ya)*ry*ey;
+ const ely=1-ry,yc=g.hy+g.ay+g.hr+g.ar,ey=cl((yc+2)/((E.yh+E.ya)*ely+2),.7,1.4),ym=(E.yh+E.ya)*ry*ey;
  // distribuições do que ainda falta acontecer
  const N=10,ph=Array.from({length:N},(_,k)=>pois(k,lh)),pa=Array.from({length:N},(_,k)=>pois(k,la));
  let H=0,D=0,A=0;const tot=Array(2*N).fill(0);
@@ -903,7 +903,7 @@ function renderAoVivo(){
   return `<div class="card lvg"><div class="pad" style="padding-bottom:0"><div class="row" style="justify-content:space-between"><span class="meta"><b>${esc(g.comp)}</b> ${g.lid?compTag(g.lid):'<span class="tag" title="Sem histórico dos times no site: a análise usa as odds de antes do jogo e médias gerais.">análise pelas odds</span>'}</span>${late?'<span class="tag md">Faltam menos de 5 min: fora da múltipla</span>':''}</div></div>
    <div class="lvh"><div class="t">${logo(th)}<span>${esc(th?.s)}</span></div><div class="sc">${g.hs} - ${g.as}<small><span class="ldot"></span>${esc(g.clk)}</small></div><div class="t r"><span>${esc(ta?.s)}</span>${logo(ta)}</div></div>
    ${r?`<div style="padding:0 14px 10px">${p3(r.H,r.D,r.A)}</div>`:''}
-   <div class="lvs">${stat('Posse de bola',g.hpos!=null?g.hpos+'%':null,g.apos!=null?g.apos+'%':null)}${stat('Finalizações (no gol)',`${g.hsh} (${g.hst})`,`${g.ash} (${g.ast})`)}${stat('Escanteios',g.hc,g.ac)}${stat('Cartões amarelos',g.hy,g.ay)}${g.hr||g.ar?stat('Expulsões',g.hr,g.ar):''}</div>
+   <div class="lvs">${stat('Posse de bola',g.hpos!=null?Math.round(g.hpos)+'%':null,g.apos!=null?Math.round(g.apos)+'%':null)}${stat('Finalizações (no gol)',`${g.hsh} (${g.hst})`,`${g.ash} (${g.ast})`)}${stat('Escanteios',g.hc,g.ac)}${stat('Cartões amarelos',g.hy,g.ay)}${g.hr||g.ar?stat('Expulsões',g.hr,g.ar):''}</div>
    ${g.cur?.h?`<div class="meta" style="padding:0 14px 10px;font-size:12px">DraftKings agora (pode estar atrasada): ${esc(th?.s)} ${f2(g.cur.h)} · empate ${f2(g.cur.d)} · ${esc(ta?.s)} ${f2(g.cur.a)}</div>`:''}
    ${r?`${top.length?`<div style="border-top:1px solid var(--line)">${top.map(x=>`<div class="sel"><div><b>${esc(x.t)}</b><small>${esc(x.grp)} · chance ${pct(x.p)}</small></div><div class="o">${f2(lodd(x.p))}<small class="meta" style="display:block;font:500 11px Inter">estimada</small></div></div>`).join('')}</div>`:''}
    <div class="lvb"><span class="meta" style="font-size:12px">${r.base=='stats'?'Análise: histórico dos times + jogo ao vivo':'Análise: odds de antes do jogo + jogo ao vivo'}</span><button class="btn sec" data-lvopen="${esc(g.id)}">${op?'Esconder mercados':'Ver todos os mercados'}</button></div>
