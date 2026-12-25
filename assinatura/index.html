@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Análise de Futebol · Entrar</title>
-<meta name="description" content="Estatísticas e probabilidades de futebol. Acesso por R$ 10 a cada 30 dias, só por Pix.">
+<meta name="description" content="Estatísticas e probabilidades de futebol. 3 dias grátis, depois R$ 10 a cada 30 dias por Pix.">
 <meta name="theme-color" content="#0b0e13">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2320c46b'/%3E%3Cpath d='M8 22l5-6 4 3 7-9' stroke='%230b0e13' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -59,17 +59,18 @@ footer{max-width:420px;margin-top:20px;font-size:13px;color:var(--mute);text-ali
  <div class="tela" id="t-acesso">
   <div class="abas"><button type="button" id="abaEntrar" aria-pressed="true">Entrar</button><button type="button" id="abaCriar" aria-pressed="false">Criar conta</button></div>
   <form id="fEntrar">
-   <label class="f">Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20"></label>
+   <label class="f">Usuário ou e-mail<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="120"></label>
    <label class="f">Senha<span class="senha"><input name="senha" type="password" autocomplete="current-password" required maxlength="100"><button type="button" data-ver>Mostrar</button></span></label>
    <button class="btn">Entrar</button>
    <button type="button" class="link" id="irRecuperar">Esqueci a senha</button>
   </form>
   <form id="fCriar" hidden>
-   <p class="meta">Não pedimos nome, e-mail, CPF nem telefone. O acesso custa R$ 10 a cada 30 dias, só por Pix.</p>
+   <p class="meta">Use grátis por 3 dias, sem pagar nada agora. Depois, são R$ 10 a cada 30 dias, só por Pix.</p>
    <label class="f">Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20"><small>Invente um apelido que não identifique você.</small></label>
+   <label class="f">E-mail<input name="email" type="email" autocomplete="email" required maxlength="120"><small>Serve só para recuperar a conta. Guardamos embaralhado, sem dar para ler.</small></label>
    <label class="f">Senha<span class="senha"><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"><button type="button" data-ver>Mostrar</button></span><small>Pelo menos 8 caracteres. Não repita a senha de outro site.</small></label>
    <label class="c"><input type="checkbox" name="maior18" required>Tenho 18 anos ou mais.</label>
-   <button class="btn">Criar conta</button>
+   <button class="btn">Começar os 3 dias grátis</button>
   </form>
  </div>
 
@@ -79,12 +80,37 @@ footer{max-width:420px;margin-top:20px;font-size:13px;color:var(--mute);text-ali
   <label class="f">Código de recuperação<input name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40"><small>É o código que apareceu quando você criou a conta.</small></label>
   <label class="f">Senha nova<span class="senha"><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"><button type="button" data-ver>Mostrar</button></span></label>
   <button class="btn">Trocar senha</button>
-  <button type="button" class="link" id="voltarEntrar">Voltar</button>
+  <button type="button" class="link" data-voltar>Voltar</button>
+ </form>
+
+ <form class="tela" id="t-confirmar">
+  <h1>Confirme seu e-mail</h1>
+  <p class="meta">Enviamos um código de 6 números para <b id="confEmail"></b>. Se não chegar em 2 minutos, olhe a caixa de spam.</p>
+  <label class="f">Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" required maxlength="8"></label>
+  <button class="btn">Confirmar e começar</button>
+  <button type="button" class="link" id="reenviar">Enviar outro código</button>
+  <button type="button" class="link" data-voltar>Voltar</button>
+ </form>
+
+ <form class="tela" id="t-esqueci">
+  <h1>Esqueci a senha</h1>
+  <label class="f">E-mail do cadastro<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+  <button class="btn">Receber código</button>
+  <button type="button" class="link" data-voltar>Voltar</button>
+ </form>
+
+ <form class="tela" id="t-nova">
+  <h1>Criar uma senha nova</h1>
+  <p class="meta">Se houver uma conta com esse e-mail, o código de 6 números chega em até 2 minutos. Olhe também a caixa de spam.</p>
+  <label class="f">Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" required maxlength="8"></label>
+  <label class="f">Senha nova<span class="senha"><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"><button type="button" data-ver>Mostrar</button></span></label>
+  <button class="btn">Trocar senha</button>
+  <button type="button" class="link" data-voltar>Voltar</button>
  </form>
 
  <div class="tela" id="t-codigo">
   <h1>Guarde seu código de recuperação</h1>
-  <p class="meta">Como não temos seu e-mail nem telefone, este código é a única forma de voltar à conta se você esquecer a senha. Ele não aparece de novo.</p>
+  <p class="meta">Este código é a forma de voltar à conta se você esquecer a senha. Ele não aparece de novo.</p>
   <div class="cod" id="codigo"></div>
   <button type="button" class="btn sec" id="copiarCodigo">Copiar código</button>
   <label class="c"><input type="checkbox" id="guardei">Guardei o código em um lugar seguro.</label>
@@ -140,7 +166,13 @@ const dataBR=d=>new Date(d).toLocaleDateString('pt-BR',{day:'numeric',month:'lon
 
 function aba(criar){$('abaCriar').setAttribute('aria-pressed',criar);$('abaEntrar').setAttribute('aria-pressed',!criar);$('fCriar').hidden=!criar;$('fEntrar').hidden=criar;erro('')}
 $('abaEntrar').onclick=()=>aba(false);$('abaCriar').onclick=()=>aba(true);
-$('irRecuperar').onclick=()=>tela('recuperar');$('voltarEntrar').onclick=()=>tela('acesso');
+let pedido=null;
+$('irRecuperar').onclick=e=>ocupado(e.target,async()=>{const c=await api('config');tela(c.email?'esqueci':'recuperar')});
+document.querySelectorAll('[data-voltar]').forEach(b=>b.onclick=()=>{pedido=null;tela('acesso')});
+$('t-esqueci').onsubmit=e=>{e.preventDefault();const d=dados(e.target);ocupado(e.submitter,async()=>{await api('esqueci',d);pedido=d;tela('nova')})};
+$('t-nova').onsubmit=e=>{e.preventDefault();const d={...dados(e.target),email:pedido.email};ocupado(e.submitter,async()=>{const r=await api('nova_senha',d);lembrar(r.sessao,d.email.trim().toLowerCase());pedido=null;e.target.reset();$('t-esqueci').reset();await entrou()})};
+$('t-confirmar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);ocupado(e.submitter,async()=>{const r=await api('confirmar',{usuario:pedido.usuario,codigo:d.codigo});lembrar(r.sessao,pedido.usuario.trim().toLowerCase());pedido=null;e.target.reset();$('fCriar').reset();await entrou()})};
+$('reenviar').onclick=e=>ocupado(e.target,async()=>{await api('cadastrar',pedido);e.target.textContent='Código novo enviado. O anterior não vale mais.';setTimeout(()=>e.target.textContent='Enviar outro código',4000)});
 document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,v=i.type=='password';i.type=v?'text':'password';b.textContent=v?'Esconder':'Mostrar'});
 
 function mostrarCodigo(c){$('codigo').textContent=c;$('guardei').checked=false;$('seguir').disabled=true;tela('codigo')}
@@ -150,18 +182,18 @@ $('guardei').onchange=e=>{$('seguir').disabled=!e.target.checked};
 $('seguir').onclick=()=>{$('codigo').textContent='';entrou()};
 
 $('fEntrar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);ocupado(e.submitter,async()=>{const r=await api('entrar',d);lembrar(r.sessao,d.usuario.trim().toLowerCase());e.target.reset();await entrou()})};
-$('fCriar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);d.maior18=!!d.maior18;ocupado(e.submitter,async()=>{const r=await api('cadastrar',d);lembrar(r.sessao,d.usuario.trim().toLowerCase());e.target.reset();mostrarCodigo(r.codigo)})};
+$('fCriar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);d.maior18=!!d.maior18;ocupado(e.submitter,async()=>{const r=await api('cadastrar',d);if(r.confirmar){pedido=d;$('confEmail').textContent=d.email;return tela('confirmar')}lembrar(r.sessao,d.usuario.trim().toLowerCase());e.target.reset();mostrarCodigo(r.codigo)})};
 $('t-recuperar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);ocupado(e.submitter,async()=>{const r=await api('recuperar',d);lembrar(r.sessao,d.usuario.trim().toLowerCase());e.target.reset();mostrarCodigo(r.codigo)})};
 
 function verConta(){
  $('contaUsuario').textContent=ler('usuario')||'';
- const venceu=conta.pago_ate&&!conta.ativo;
- $('contaTitulo').textContent=conta.ativo?'Sua conta':venceu?'Sua mensalidade venceu':'Falta só o pagamento';
- $('contaVence').textContent=conta.ativo?'Liberado até '+dataBR(conta.pago_ate):venceu?'Venceu em '+dataBR(conta.pago_ate):'Ainda não liberado';
- $('abrir').style.display=conta.ativo?'':'none';
- $('gerarPix').className=conta.ativo?'btn sec':'btn';
- $('gerarPix').textContent=conta.ativo?'Pagar mais 30 dias':'Pagar com Pix';
- $('contaTexto').textContent=conta.ativo?'Se pagar antes de vencer, os 30 dias novos somam aos que você ainda tem.':'Não existe cobrança automática. Quando os 30 dias acabarem, você decide se paga de novo.';
+ const venceu=conta.pago_ate&&!conta.ativo,teste=conta.em_teste;
+ $('contaTitulo').textContent=conta.ativo?'Sua conta':venceu?teste?'Seu teste grátis acabou':'Sua mensalidade venceu':'Falta só o pagamento';
+ $('contaVence').textContent=conta.ativo?(teste?'Teste grátis até ':'Liberado até ')+dataBR(conta.pago_ate):venceu?(teste?'Teste acabou em ':'Venceu em ')+dataBR(conta.pago_ate):'Ainda não liberado';
+ $('abrir').style.display=conta.ativo?'':'none';$('abrir').className=teste?'btn sec':'btn';
+ $('gerarPix').className=conta.ativo&&!teste?'btn sec':'btn';
+ $('gerarPix').textContent=conta.ativo&&!teste?'Pagar mais 30 dias':'Pagar com Pix';
+ $('contaTexto').textContent=conta.ativo?(teste?'Se pagar antes do fim do teste, os 30 dias somam aos dias grátis que sobraram.':'Se pagar antes de vencer, os 30 dias novos somam aos que você ainda tem.'):'Não existe cobrança automática. Quando os 30 dias acabarem, você decide se paga de novo.';
  tela('conta')}
 async function abrirSite(){const r=await api('conteudo');if(!r.html)throw new Error('O site está sendo atualizado. Tente de novo em alguns minutos.');
  document.open();document.write(r.html);document.close()}
