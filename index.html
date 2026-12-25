@@ -542,7 +542,7 @@ function settle(k,m){const hs=m.hs,as=m.as,tg=hs+as;
  if(mt[1][0]=='C'){if(m.hc==null||isNaN(m.hc))return null;const c=m.hc+m.ac;return mt[1]=='CO'?c>l:c<l}
  if(mt[1][0]=='Y'){if(m.hy==null)return null;const c=m.hy+m.ay+m.hr+m.ar;return mt[1]=='YO'?c>l:c<l}
  if(mt[1]=='HY'){if(m.hy==null)return null;if(m.hy+m.ay+m.hr+m.ar==0)return false;if(!(m.cd||[]).some(c=>c[3]))return null;return m.cd.filter(c=>c[3]&&c[3]<=45).length>l}
- if(mt[1]=='HT'){if(tg==0)return false;if(!m.g.length)return null;const n=m.g.filter(x=>x[1]&&x[1]<=45).length;return l==0.5?n>0:n>1}
+ if(mt[1]=='HT'){if(tg==0)return false;if(!m.g.length)return null;const n=m.g.filter(x=>x[1]&&x[1]<=45).length;return l==5?n>0:n>1}
  return null}
 
 // ---------- utilidades ----------
