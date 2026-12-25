@@ -172,17 +172,17 @@ async function entrou(){
   conta.pix&&!conta.ativo?verPix(conta.pix):verConta()
  }catch(e){if(e.status==401){esquecer();tela('acesso')}else{tela('carregando');$('t-carregando').innerHTML='<button type="button" class="btn">Tentar de novo</button>';$('t-carregando').firstChild.onclick=()=>location.reload();erro(e.message)}}}
 
-function verPix(p){
+function verPix(p,teste){
  $('copia').value=p.copia;$('qr').style.display=p.qr?'':'none';if(p.qr)$('qr').src='data:image/png;base64,'+p.qr;
  $('pixStatus').textContent='Esperando o pagamento. O acesso é liberado sozinho, em geral em poucos segundos.';
- tela('pix');vigiar(Date.now(),conta?.pago_ate)}
+ tela('pix');if(teste)$('pixStatus').textContent='Modo de teste: não pague este código. O Mercado Pago aprova sozinho em alguns segundos, sem dinheiro.';vigiar(Date.now(),conta?.pago_ate)}
 function vigiar(inicio,antes){timer=setTimeout(async()=>{
  if(!document.hidden){
   try{const c=await api('eu',{conferir:true});if(c.ativo&&c.pago_ate!=antes){conta=c;verConta();$('contaTitulo').textContent='Pagamento confirmado';return}}catch(e){if(e.status==401){esquecer();return tela('acesso')}}
   if(Date.now()-inicio>55*6e4){$('pixStatus').textContent='Este código Pix venceu. Volte e gere outro.';return}}
  vigiar(inicio,antes)},Date.now()-inicio<3e5?5000:15000)}
 $('gerarPix').onclick=e=>ocupado(e.target,async()=>{const r=await api('pix');if(r.pagou){conta=await api('eu');verConta();$('contaTitulo').textContent='Pagamento confirmado';return}
- if(!r.pix)throw new Error('O código Pix ainda está sendo gerado. Toque de novo em alguns segundos.');verPix(r.pix)});
+ if(!r.pix)throw new Error('O código Pix ainda está sendo gerado. Toque de novo em alguns segundos.');verPix(r.pix,r.teste)});
 $('copiarPix').onclick=e=>copiar($('copia').value,e.target,'Copiar código Pix');
 $('voltarConta').onclick=()=>verConta();
 $('fConvite').onsubmit=e=>{e.preventDefault();ocupado(e.submitter,async()=>{await api('convite',dados(e.target));e.target.reset();conta=await api('eu');verConta()})};
