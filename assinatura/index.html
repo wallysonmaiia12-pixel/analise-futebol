@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Análise de Futebol · Entrar</title>
-<meta name="description" content="Estatísticas e probabilidades de futebol. 3 dias grátis, depois R$ 10 a cada 30 dias por Pix.">
+<meta name="description" content="Estatísticas e probabilidades de futebol. 3 dias grátis, depois planos a partir de R$ 13,90 por Pix.">
 <meta name="theme-color" content="#0b0e13">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2320c46b'/%3E%3Cpath d='M8 22l5-6 4 3 7-9' stroke='%230b0e13' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -40,7 +40,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;ma
 .btn:disabled{opacity:.55;cursor:default}
 .link{border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;padding:6px;align-self:center}
 .meta{font-size:14px;color:var(--mute)}
-#erro{color:var(--bad);font-size:14px;font-weight:600;margin-top:16px}#erro:empty{display:none}
+#erro{color:var(--bad);font-size:14px;font-weight:600;margin-top:16px}#aviso{color:var(--acc);font-size:14px;font-weight:600;margin-top:16px}#erro:empty,#aviso:empty{display:none}
+body.larga :is(#erro,#aviso){position:sticky;bottom:16px;background:var(--card);border:1px solid currentColor;border-radius:10px;padding:12px 16px}
 .preco{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}.preco span{font:400 15px Inter,sans-serif;letter-spacing:0;color:var(--mute)}
 .cod{font:600 19px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;overflow-wrap:anywhere;user-select:all}
 #qr{width:220px;height:220px;background:#fff;border-radius:10px;padding:10px;align-self:center;image-rendering:pixelated}
@@ -48,6 +49,35 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;ma
 .linha{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .linha b{text-align:right;overflow-wrap:anywhere}
 details summary{cursor:pointer;font-size:14px;color:var(--mute)}details form{margin-top:12px}
+/* conta */
+body.larga main{max-width:980px;background:none;border:0;padding:0}
+body.larga .brand{width:100%;max-width:980px}
+#t-conta{gap:32px}
+.topo{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.topo h1{font-size:30px;font-weight:800}
+.topo .btn,.item .btn{width:auto}
+.bloco{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+h2{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0}
+.dados{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:0}
+.dados div{min-width:0}.dados dt{font-size:14px;color:var(--mute);margin-bottom:4px}
+.dados dd{margin:0;font:700 19px/1.3 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.secao{display:flex;flex-direction:column;gap:16px}
+.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plano{display:flex;flex-direction:column;gap:12px}
+.plano h3{font:600 16px/1.3 Inter,sans-serif;margin:0}
+.plano .preco{font-size:34px}
+.plano .meta{flex:1}
+.plano .eco{font-weight:600;color:var(--acc)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:32px 24px;align-items:start}
+.lista{padding:0 24px}
+.item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:18px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item>div{flex:1;min-width:180px}.item b{font-weight:600}
+.item form{flex-basis:100%;padding-top:8px;max-width:420px}
+.item .btn.sec{min-height:42px}
+.item .val{font-variant-numeric:tabular-nums;font-weight:600;flex:none;min-width:0;text-align:right}
+@media(max-width:800px){.planos,.duas{grid-template-columns:1fr}.dados{grid-template-columns:1fr 1fr}.plano .meta{flex:none}}
+@media(max-width:480px){.bloco{padding:20px}.lista{padding:0 20px}.topo .btn{width:100%}}
 footer{max-width:420px;margin-top:20px;font-size:13px;color:var(--mute);text-align:center}
 </style>
 </head>
@@ -65,7 +95,7 @@ footer{max-width:420px;margin-top:20px;font-size:13px;color:var(--mute);text-ali
    <button type="button" class="link" id="irRecuperar">Esqueci a senha</button>
   </form>
   <form id="fCriar" hidden>
-   <p class="meta">Use grátis por 3 dias, sem pagar nada agora. Depois, são R$ 10 a cada 30 dias, só por Pix.</p>
+   <p class="meta">Use grátis por 3 dias, sem pagar nada agora. Depois, planos a partir de R$ 13,90, só por Pix.</p>
    <label class="f">Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20"><small>Invente um apelido que não identifique você.</small></label>
    <label class="f">E-mail<input name="email" type="email" autocomplete="email" required maxlength="120"><small>Serve só para recuperar a conta. Guardamos embaralhado, sem dar para ler.</small></label>
    <label class="f">Senha<span class="senha"><input name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="100"><button type="button" data-ver>Mostrar</button></span><small>Pelo menos 8 caracteres. Não repita a senha de outro site.</small></label>
@@ -118,21 +148,40 @@ footer{max-width:420px;margin-top:20px;font-size:13px;color:var(--mute);text-ali
  </div>
 
  <div class="tela" id="t-conta">
-  <h1 id="contaTitulo">Sua conta</h1>
-  <div class="linha"><span class="meta">Usuário</span><b id="contaUsuario"></b></div>
-  <div class="linha"><span class="meta">Acesso</span><b id="contaVence"></b></div>
-  <button type="button" class="btn" id="abrir">Abrir o site</button>
-  <div class="preco">R$ 10<span> por 30 dias</span></div>
-  <p class="meta" id="contaTexto"></p>
-  <button type="button" class="btn" id="gerarPix">Pagar com Pix</button>
-  <details><summary>Tenho um código de acesso</summary>
-   <form id="fConvite"><label class="f">Código<input name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40"></label><button class="btn sec">Usar código</button></form>
-  </details>
-  <button type="button" class="link" id="sair">Sair</button>
+  <div class="topo"><div><h1 id="contaTitulo">Sua conta</h1><p class="meta" id="contaTexto"></p></div><button type="button" class="btn" id="abrir">Abrir o site</button></div>
+  <dl class="bloco dados">
+   <div><dt>Usuário</dt><dd id="contaUsuario"></dd></div>
+   <div><dt>Plano</dt><dd id="contaPlano"></dd></div>
+   <div><dt id="contaVenceRot">Válido até</dt><dd id="contaVence"></dd></div>
+   <div><dt>Dias restantes</dt><dd id="contaDias"></dd></div>
+  </dl>
+  <section class="secao">
+   <div><h2>Planos</h2><p class="meta">Pagamento só por Pix, sem cobrança automática. Se pagar antes de vencer, o tempo novo soma ao que você ainda tem.</p></div>
+   <div class="planos" id="planos"></div>
+   <details><summary>Tenho um código de acesso</summary>
+    <form id="fConvite" style="max-width:420px"><label class="f">Código<input name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40"></label><button class="btn sec">Usar código</button></form>
+   </details>
+  </section>
+  <div class="duas">
+   <section class="secao"><h2>Segurança</h2>
+    <div class="bloco lista">
+     <div class="item"><div><b>Senha</b><p class="meta">Ao trocar, os outros aparelhos saem da conta.</p></div><button type="button" class="btn sec" data-abre="fSenha">Trocar senha</button>
+      <form id="fSenha" hidden><label class="f">Senha atual<span class="senha"><input name="senha" type="password" autocomplete="current-password" required maxlength="100"><button type="button" data-ver>Mostrar</button></span></label><label class="f">Senha nova<span class="senha"><input name="nova" type="password" autocomplete="new-password" required minlength="8" maxlength="100"><button type="button" data-ver>Mostrar</button></span></label><button class="btn">Salvar senha nova</button></form></div>
+     <div class="item"><div><b>E-mail</b><p class="meta" id="emailTexto"></p></div><button type="button" class="btn sec" data-abre="fEmail" id="emailBotao">Trocar e-mail</button>
+      <form id="fEmail" hidden><label class="f">E-mail novo<input name="email" type="email" autocomplete="email" required maxlength="120"></label><label class="f">Sua senha<span class="senha"><input name="senha" type="password" autocomplete="current-password" required maxlength="100"><button type="button" data-ver>Mostrar</button></span></label><button class="btn">Salvar e-mail novo</button></form>
+      <form id="fEmailCod" hidden><label class="f">Código de 6 números<input name="codigo" inputmode="numeric" autocomplete="one-time-code" required maxlength="8"><small>Enviamos para o e-mail novo. Olhe também a caixa de spam.</small></label><button class="btn">Confirmar e-mail</button></form></div>
+     <div class="item" id="itemRec"><div><b>Código de recuperação</b><p class="meta">Perdeu o código? Gere outro. O antigo deixa de valer.</p></div><button type="button" class="btn sec" data-abre="fRec">Gerar outro</button>
+      <form id="fRec" hidden><label class="f">Sua senha<span class="senha"><input name="senha" type="password" autocomplete="current-password" required maxlength="100"><button type="button" data-ver>Mostrar</button></span></label><button class="btn">Gerar código novo</button></form></div>
+     <div class="item"><div><b>Aparelhos conectados</b><p class="meta" id="aparelhos"></p></div><button type="button" class="btn sec" id="sairTodas">Sair dos outros</button></div>
+     <div class="item"><div><b>Este aparelho</b></div><button type="button" class="btn sec" id="sair">Sair da conta</button></div>
+    </div>
+   </section>
+   <section class="secao"><h2>Pagamentos</h2><div class="bloco lista" id="pagamentos"></div></section>
+  </div>
  </div>
 
  <div class="tela" id="t-pix">
-  <h1>Pague R$ 10,00 com Pix</h1>
+  <div><h1 id="pixTitulo"></h1><p class="meta" id="pixPlano"></p></div>
   <img id="qr" alt="QR Code do Pix">
   <label class="f">Pix copia e cola<input id="copia" readonly></label>
   <button type="button" class="btn" id="copiarPix">Copiar código Pix</button>
@@ -140,7 +189,7 @@ footer{max-width:420px;margin-top:20px;font-size:13px;color:var(--mute);text-ali
   <p class="meta">Seu banco e o Mercado Pago sabem quem pagou, como em qualquer Pix. Este site não guarda esses dados.</p>
   <button type="button" class="link" id="voltarConta">Voltar</button>
  </div>
- <p id="erro" role="alert"></p>
+ <p id="erro" role="alert"></p><p id="aviso" role="status"></p>
 </main>
 <footer>Conteúdo estatístico e informativo. Nenhum resultado é garantido. Proibido para menores de 18 anos.</footer>
 
@@ -150,8 +199,9 @@ const API=window.API_URL||'https://mzdmxwbapxvtqyaeysho.supabase.co/functions/v1
 const $=i=>document.getElementById(i);
 const ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}},gravar=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 let sessao=ler('sessao'),conta=null,timer=null;
-const erro=t=>{$('erro').textContent=t||''};
-function tela(t){clearTimeout(timer);erro('');document.querySelectorAll('.tela').forEach(x=>x.classList.toggle('on',x.id=='t-'+t));scrollTo(0,0)}
+const erro=t=>{$('erro').textContent=t||'';$('aviso').textContent=''},aviso=t=>{erro('');$('aviso').textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$('aviso').textContent='',6000)};
+const reais=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function tela(t){clearTimeout(timer);erro('');document.body.classList.toggle('larga',t=='conta');document.querySelectorAll('.tela').forEach(x=>x.classList.toggle('on',x.id=='t-'+t));scrollTo(0,0)}
 async function api(acao,d={}){
  const h={'Content-Type':'application/json'};if(sessao)h['x-sessao']=sessao;
  let r;try{r=await fetch(API,{method:'POST',headers:h,body:JSON.stringify({acao,...d})})}catch(e){throw Object.assign(new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.'),{status:0})}
@@ -179,45 +229,69 @@ function mostrarCodigo(c){$('codigo').textContent=c;$('guardei').checked=false;$
 async function copiar(txt,b,volta){let ok=true;try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}b.textContent=ok?'Copiado':'Não deu para copiar. Selecione o texto e copie.';setTimeout(()=>b.textContent=volta,2500)}
 $('copiarCodigo').onclick=e=>copiar($('codigo').textContent,e.target,'Copiar código');
 $('guardei').onchange=e=>{$('seguir').disabled=!e.target.checked};
-$('seguir').onclick=()=>{$('codigo').textContent='';entrou()};
+$('seguir').onclick=()=>{$('codigo').textContent='';conta?recarregar().catch(e=>erro(e.message)):entrou()};
 
 $('fEntrar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);ocupado(e.submitter,async()=>{const r=await api('entrar',d);lembrar(r.sessao,d.usuario.trim().toLowerCase());e.target.reset();await entrou()})};
 $('fCriar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);d.maior18=!!d.maior18;ocupado(e.submitter,async()=>{const r=await api('cadastrar',d);if(r.confirmar){pedido=d;$('confEmail').textContent=d.email;return tela('confirmar')}lembrar(r.sessao,d.usuario.trim().toLowerCase());e.target.reset();mostrarCodigo(r.codigo)})};
 $('t-recuperar').onsubmit=e=>{e.preventDefault();const d=dados(e.target);ocupado(e.submitter,async()=>{const r=await api('recuperar',d);lembrar(r.sessao,d.usuario.trim().toLowerCase());e.target.reset();mostrarCodigo(r.codigo)})};
 
 function verConta(){
+ const c=conta,teste=c.em_teste,nunca=!c.pago_ate,dias=c.ativo?Math.ceil((new Date(c.pago_ate)-Date.now())/864e5):0;
+ $('contaTitulo').textContent=c.ativo?'Sua conta':nunca?'Escolha um plano para começar':teste?'Seu teste grátis acabou':'Seu plano venceu';
+ $('contaTexto').textContent=c.ativo?'':nunca?'Os 3 dias grátis já foram usados com este e-mail.':'Escolha um plano para voltar a usar o site.';
  $('contaUsuario').textContent=ler('usuario')||'';
- const venceu=conta.pago_ate&&!conta.ativo,teste=conta.em_teste;
- $('contaTitulo').textContent=conta.ativo?'Sua conta':venceu?teste?'Seu teste grátis acabou':'Sua mensalidade venceu':'Falta só o pagamento';
- $('contaVence').textContent=conta.ativo?(teste?'Teste grátis até ':'Liberado até ')+dataBR(conta.pago_ate):venceu?(teste?'Teste acabou em ':'Venceu em ')+dataBR(conta.pago_ate):'Ainda não liberado';
- $('abrir').style.display=conta.ativo?'':'none';$('abrir').className=teste?'btn sec':'btn';
- $('gerarPix').className=conta.ativo&&!teste?'btn sec':'btn';
- $('gerarPix').textContent=conta.ativo&&!teste?'Pagar mais 30 dias':'Pagar com Pix';
- $('contaTexto').textContent=conta.ativo?(teste?'Se pagar antes do fim do teste, os 30 dias somam aos dias grátis que sobraram.':'Se pagar antes de vencer, os 30 dias novos somam aos que você ainda tem.'):'Não existe cobrança automática. Quando os 30 dias acabarem, você decide se paga de novo.';
+ $('contaPlano').textContent=teste?'Teste grátis':c.plano?c.planos[c.plano]?.nome||c.plano:nunca?'Nenhum':'Acesso liberado';
+ $('contaVenceRot').textContent=c.ativo||nunca?'Válido até':'Venceu em';
+ $('contaVence').textContent=nunca?'Sem acesso':dataBR(c.pago_ate);$('contaDias').textContent=dias;
+ $('abrir').style.display=c.ativo?'':'none';
+ const base=Number(c.planos.mensal.valor);
+ $('planos').innerHTML='';for(const [id,p] of Object.entries(c.planos)){
+  const v=Number(p.valor),eco=base*p.meses-v,d=document.createElement('div');d.className='bloco plano';
+  d.innerHTML='<h3></h3><div class="preco"></div><p class="meta"></p><button type="button" class="btn"></button>';
+  d.children[0].textContent=p.nome;d.children[1].textContent=reais(v);
+  d.children[2].textContent=p.meses==1?'Vale por 1 mês.':'Vale por '+p.meses+' meses. Sai a '+reais(v/p.meses)+' por mês. ';
+  if(eco>0){const e=document.createElement('span');e.className='eco';e.textContent='Economia de '+reais(eco)+'.';d.children[2].append(e)}
+  d.children[3].textContent='Pagar '+p.nome.toLowerCase();d.children[3].dataset.plano=id;$('planos').append(d)}
+ $('emailTexto').textContent=c.tem_email?'E-mail cadastrado. Guardamos embaralhado para sua segurança, por isso o endereço não aparece aqui.':'Nenhum e-mail cadastrado. Ele ajuda a recuperar a conta.';
+ $('emailBotao').textContent=c.tem_email?'Trocar e-mail':'Cadastrar e-mail';
+ $('itemRec').hidden=c.email_ligado;
+ $('aparelhos').textContent=c.aparelhos==1?'Só este.':c.aparelhos+' acessos abertos, contando este.';$('sairTodas').hidden=c.aparelhos<2;
+ $('pagamentos').innerHTML='';if(!c.pagamentos.length)$('pagamentos').innerHTML='<div class="item"><p class="meta">Nenhum pagamento ainda. Eles vão aparecer aqui.</p></div>';
+ for(const p of c.pagamentos){const d=document.createElement('div');d.className='item';d.innerHTML='<div><b></b><p class="meta"></p></div><span class="val"></span>';
+  d.querySelector('b').textContent='Plano '+(c.planos[p.plano]?.nome.toLowerCase()||p.plano);d.querySelector('p').textContent=(p.pago?'Pago em ':'Aguardando o Pix, gerado em ')+dataBR(p.data);d.lastChild.textContent=reais(p.valor);$('pagamentos').append(d)}
+ document.querySelectorAll('#t-conta .item form').forEach(f=>{f.hidden=true;f.reset()});
  tela('conta')}
+const recarregar=async()=>{conta=await api('conta');verConta()};
+document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>{const f=$(b.dataset.abre),abrir=f.hidden&&!(f.id=='fEmail'&&!$('fEmailCod').hidden);document.querySelectorAll('#t-conta .item form').forEach(x=>x.hidden=true);erro('');f.hidden=!abrir;if(abrir)f.querySelector('input').focus()});
+$('fSenha').onsubmit=e=>{e.preventDefault();ocupado(e.submitter,async()=>{const r=await api('trocar_senha',dados(e.target));lembrar(r.sessao,ler('usuario'));await recarregar();aviso('Senha trocada.')})};
+$('fEmail').onsubmit=e=>{e.preventDefault();ocupado(e.submitter,async()=>{const r=await api('trocar_email',dados(e.target));if(r.confirmar){e.target.hidden=true;$('fEmailCod').hidden=false;$('fEmailCod').querySelector('input').focus();return}await recarregar();aviso('E-mail salvo.')})};
+$('fEmailCod').onsubmit=e=>{e.preventDefault();ocupado(e.submitter,async()=>{await api('confirmar_email',dados(e.target));await recarregar();aviso('E-mail salvo.')})};
+$('fRec').onsubmit=e=>{e.preventDefault();ocupado(e.submitter,async()=>{const r=await api('novo_codigo',dados(e.target));mostrarCodigo(r.codigo)})};
+$('sairTodas').onclick=e=>ocupado(e.target,async()=>{const r=await api('sair_todas');lembrar(r.sessao,ler('usuario'));await recarregar();aviso('Os outros aparelhos saíram da conta.')});
 async function abrirSite(){const r=await api('conteudo');if(!r.html)throw new Error('O site está sendo atualizado. Tente de novo em alguns minutos.');
  document.open();document.write(r.html);document.close()}
 async function entrou(){
- try{conta=await api('eu');
-  if(conta.ativo&&location.hash!='#conta')return await abrirSite();
+ try{const c=await api('eu');
+  if(c.ativo&&location.hash!='#conta')return await abrirSite();
   if(location.hash=='#conta')history.replaceState(null,'',location.pathname);
-  conta.pix&&!conta.ativo?verPix(conta.pix):verConta()
+  await recarregar()
  }catch(e){if(e.status==401){esquecer();tela('acesso')}else{tela('carregando');$('t-carregando').innerHTML='<button type="button" class="btn">Tentar de novo</button>';$('t-carregando').firstChild.onclick=()=>location.reload();erro(e.message)}}}
 
-function verPix(p,teste){
+function verPix(p,teste,pl){
+ $('pixTitulo').textContent='Pague '+reais(pl.valor)+' com Pix';$('pixPlano').textContent='Plano '+pl.nome.toLowerCase()+', vale por '+(pl.meses==1?'1 mês':pl.meses+' meses')+'.';
  $('copia').value=p.copia;$('qr').style.display=p.qr?'':'none';if(p.qr)$('qr').src='data:image/png;base64,'+p.qr;
  $('pixStatus').textContent='Esperando o pagamento. O acesso é liberado sozinho, em geral em poucos segundos.';
  tela('pix');if(teste)$('pixStatus').textContent='Modo de teste: não pague este código. O Mercado Pago aprova sozinho em alguns segundos, sem dinheiro.';vigiar(Date.now(),conta?.pago_ate)}
 function vigiar(inicio,antes){timer=setTimeout(async()=>{
  if(!document.hidden){
-  try{const c=await api('eu',{conferir:true});if(c.ativo&&c.pago_ate!=antes){conta=c;verConta();$('contaTitulo').textContent='Pagamento confirmado';return}}catch(e){if(e.status==401){esquecer();return tela('acesso')}}
+  try{const c=await api('eu',{conferir:true});if(c.ativo&&c.pago_ate!=antes){await recarregar();aviso('Pagamento confirmado. Bom proveito!');return}}catch(e){if(e.status==401){esquecer();return tela('acesso')}}
   if(Date.now()-inicio>55*6e4){$('pixStatus').textContent='Este código Pix venceu. Volte e gere outro.';return}}
  vigiar(inicio,antes)},Date.now()-inicio<3e5?5000:15000)}
-$('gerarPix').onclick=e=>ocupado(e.target,async()=>{const r=await api('pix');if(r.pagou){conta=await api('eu');verConta();$('contaTitulo').textContent='Pagamento confirmado';return}
- if(!r.pix)throw new Error('O código Pix ainda está sendo gerado. Toque de novo em alguns segundos.');verPix(r.pix,r.teste)});
+$('planos').onclick=e=>{const b=e.target.closest('[data-plano]');if(!b)return;ocupado(b,async()=>{const id=b.dataset.plano,r=await api('pix',{plano:id});if(r.pagou){await recarregar();aviso('Pagamento confirmado. Bom proveito!');return}
+ if(!r.pix)throw new Error('O código Pix ainda está sendo gerado. Toque de novo em alguns segundos.');verPix(r.pix,r.teste,conta.planos[id])})};
 $('copiarPix').onclick=e=>copiar($('copia').value,e.target,'Copiar código Pix');
-$('voltarConta').onclick=()=>verConta();
-$('fConvite').onsubmit=e=>{e.preventDefault();ocupado(e.submitter,async()=>{await api('convite',dados(e.target));e.target.reset();conta=await api('eu');verConta()})};
+$('voltarConta').onclick=()=>recarregar().catch(e=>erro(e.message));
+$('fConvite').onsubmit=e=>{e.preventDefault();ocupado(e.submitter,async()=>{await api('convite',dados(e.target));await recarregar();aviso('Código aceito. Seu acesso foi liberado.')})};
 $('abrir').onclick=e=>ocupado(e.target,abrirSite);
 $('sair').onclick=e=>ocupado(e.target,async()=>{await api('sair').catch(()=>{});esquecer();tela('acesso')});
 
